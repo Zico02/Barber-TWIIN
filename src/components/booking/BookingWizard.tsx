@@ -204,12 +204,14 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
                 <span className={clsx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full border", homeVisit ? "border-gold bg-gold text-ink" : "border-line text-gold")}>
                   {homeVisit ? <Check className="h-5 w-5" /> : <Accessibility className="h-5 w-5" />}
                 </span>
-                <span className="flex-1">
-                  <span className="block font-serif text-xl leading-tight">{t.booking.homeTitle}</span>
-                  <span className="mt-0.5 block text-xs text-ivory-muted">{t.booking.homeText}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-serif text-xl leading-tight">{t.booking.homeTitle}</span>
+                    <span className="text-xs text-ivory-muted">{t.booking.homePrice}</span>
+                  </span>
+                  <span className="mt-1 block text-xs text-ivory-muted">{t.booking.homeText}</span>
                   <span className="mt-1 block text-xs text-gold-light">{t.booking.homeOn}</span>
                 </span>
-                <span className="text-xs text-ivory-muted">{t.booking.homePrice}</span>
               </button>
             </StepWrap>
           )}
@@ -356,7 +358,8 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
           )}
 
           {/* Navigation */}
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-hair pt-6">
+          {/* Phones: the bar sticks to the bottom of the screen, so « Continuer » is always reachable */}
+          <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-8 flex rounded-b-md items-center justify-between gap-3 border-t border-hair bg-ink-2/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-6 sm:backdrop-blur-none">
             <button onClick={back} disabled={step === 0} className="btn-ghost">
               <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> {t.common.back}
             </button>

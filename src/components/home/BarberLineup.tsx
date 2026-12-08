@@ -78,9 +78,9 @@ export function BarberLineup({ barbers, centreSlug, leftSlug, rightSlug }: { bar
   if (stageState === "cards") {
     // Cards in reading order (Reda, Nasro, Ziko), rising one after another.
     return (
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
         {[left, mid, right].map((b, i) => (
-          <div key={b.id} className="animate-rise" style={{ animationDelay: `${i * 140}ms` }}>
+          <div key={b.id} className="w-[80%] shrink-0 snap-center animate-rise md:w-auto" style={{ animationDelay: `${i * 140}ms` }}>
             <BarberCard barber={b} t={t} />
           </div>
         ))}

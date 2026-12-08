@@ -145,7 +145,7 @@ export default async function HomePage() {
       <section className="section">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
-          <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" itemClassName="h-full" step={90}>
+          <RevealGroup className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" itemClassName="h-full" step={90}>
             {services.map((s) => (
               <ServiceCard key={s.id} service={s} t={t} />
             ))}
@@ -162,17 +162,20 @@ export default async function HomePage() {
       <section className="section marble marble-soft border-y border-hair">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.howEyebrow} title={t.home.howTitle} />
-          <RevealGroup as="ol" className="grid gap-6 md:grid-cols-4" step={180}>
+          <RevealGroup as="ol" className="grid gap-5 md:grid-cols-4 md:gap-6" step={180}>
             {t.home.how.map((step, i) => {
               const Icon = howIcons[i]!;
               return (
-                <div key={step.title} className="relative text-center">
-                  <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-line bg-ink text-gold">
-                    <Icon className="h-6 w-6" strokeWidth={1.3} />
+                // Phones: icon on the side, text next to it (half the height); md+: centred column
+                <div key={step.title} className="relative flex items-start gap-4 text-start md:block md:text-center">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-ink text-gold md:mx-auto md:h-16 md:w-16">
+                    <Icon className="h-5 w-5 md:h-6 md:w-6" strokeWidth={1.3} />
                   </span>
-                  <span className="mt-4 block font-display text-xs tracking-[0.3em] text-gold">0{i + 1}</span>
-                  <h3 className="mt-2 font-serif text-2xl">{step.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-sm text-ivory-muted">{step.text}</p>
+                  <div className="min-w-0">
+                    <span className="block font-display text-xs tracking-[0.3em] text-gold md:mt-4">0{i + 1}</span>
+                    <h3 className="mt-0.5 font-serif text-xl md:mt-2 md:text-2xl">{step.title}</h3>
+                    <p className="mt-1 max-w-xs text-sm text-ivory-muted md:mx-auto md:mt-2">{step.text}</p>
+                  </div>
                 </div>
               );
             })}
@@ -260,7 +263,7 @@ export default async function HomePage() {
       <section className="section border-t border-hair">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.reviewsEyebrow} title={t.home.reviewsTitle} />
-          <RevealGroup className="grid gap-5 md:grid-cols-2 lg:grid-cols-4" itemClassName="h-full">
+          <RevealGroup className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4" itemClassName="h-auto w-[84%] shrink-0 snap-center md:h-full md:w-auto">
             {shownReviews.map((r) => (
               <ReviewCard key={r.id} review={r} barberName={barberNames[r.barberId]} />
             ))}

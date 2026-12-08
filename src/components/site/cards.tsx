@@ -15,7 +15,23 @@ import { Stars } from "@/components/ui";
 
 export function ServiceCard({ service, t, compact }: { service: Service; t: Dict; compact?: boolean }) {
   return (
-    <article className="card card-hover group flex h-full flex-col p-6">
+    <>
+      {/* Phones: one compact, fully tappable row (a price list), instead of a tall card */}
+      <Link href={`/reservation?service=${service.id}`} className="card flex items-center gap-3 px-3.5 py-3 active:border-gold sm:hidden">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-gold">
+          <ServiceIcon name={service.icon} className="h-[18px] w-[18px]" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-serif text-lg leading-tight">{service.name}</span>
+          <span className="flex items-center gap-1 text-[11px] text-ivory-muted">
+            <Clock className="h-3 w-3 text-gold" />
+            {formatDuration(service.durationMinutes)}
+          </span>
+        </span>
+        <span className="shrink-0 text-end font-serif text-xl text-gold-metal">{formatServicePrice(service, t.common.from)}</span>
+        <ArrowUpRight className="h-4 w-4 shrink-0 text-gold rtl:-scale-x-100" />
+      </Link>
+    <article className="card card-hover group hidden h-full flex-col p-6 sm:flex">
       <div className="flex items-start justify-between gap-4">
         <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line text-gold transition group-hover:border-gold group-hover:text-gold-light">
           <ServiceIcon name={service.icon} />
@@ -35,6 +51,7 @@ export function ServiceCard({ service, t, compact }: { service: Service; t: Dict
         </Link>
       </div>
     </article>
+    </>
   );
 }
 

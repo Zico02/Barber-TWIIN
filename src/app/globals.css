@@ -101,7 +101,7 @@
   .field { @apply block w-full rounded border border-hair bg-ink-2/80 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-dim transition focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold/40; }
   .label { @apply mb-1.5 block text-xs font-medium uppercase tracking-[0.14em] text-ivory-muted; }
 
-  .section { @apply px-4 py-20 sm:px-6 md:py-28; }
+  .section { @apply px-4 py-14 sm:px-6 sm:py-20 md:py-28; }
   .container-x { @apply mx-auto w-full max-w-7xl; }
 }
 
