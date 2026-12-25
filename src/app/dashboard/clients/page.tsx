@@ -6,7 +6,7 @@ import { DashHeader } from "@/components/dashboard/common";
 import { CustomersTable, type CustomerRow } from "@/components/dashboard/CustomersTable";
 import { getT } from "@/lib/i18n/server";
 
-export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ archived?: string }> }) {
+export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ archived?: string; carte?: string }> }) {
   const session = await requireStaff();
   const sp = await searchParams;
   const repo = getRepo();
@@ -17,6 +17,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const ids = scope === "all" ? undefined : [...new Set(mine.map((a) => a.customerId))];
   const customers = await repo.listCustomers({ ids, includeArchived: sp.archived === "1" });
   const barberName = Object.fromEntries(barbers.map((b) => [b.id, b.name]));
+  // Scanned loyalty QR code: open that client's card.
+  const cardCustomerId = /^TW-[A-Z0-9]{5}$/i.test(sp.carte ?? "") ? await repo.findLoyaltyCustomer(sp.carte!.toUpperCase()).catch(() => null) : null;
 
   const rows: CustomerRow[] = customers
     .filter((c) => !c.anonymized || sp.archived === "1")
@@ -63,6 +65,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         canDelete={can(session, "customers:delete")}
         showSpending={can(session, "revenue:view") || session.role === "barber"}
         showArchived={sp.archived === "1"}
+        initialCardCustomerId={cardCustomerId}
       />
     </>
   );

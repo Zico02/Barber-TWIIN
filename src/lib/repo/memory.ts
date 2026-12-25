@@ -24,6 +24,8 @@ import { buildServiceLines, totals, HOME_TRAVEL_MINUTES } from "@/lib/domain/pri
 import { initials, ticketCode } from "@/lib/domain/queue";
 import { newId, newReference } from "@/lib/domain/reference";
 import type { AppointmentQuery, Repo } from "./types";
+import { LOYALTY_DELTA, newCardCode, type LoyaltyCard, type LoyaltyEvent } from "@/lib/domain/loyalty";
+import { normalizePhone } from "@/lib/domain/phone";
 import {
   buildDemoData,
   seedAvailability,
@@ -47,6 +49,8 @@ interface Store {
   notifications: NotificationRecord[];
   audit: AuditLog[];
   ticketCounter: Record<string, number>;
+  loyalty?: Record<string, { points: number; visits: number }>;
+  loyaltyEvents?: (LoyaltyEvent & { customerId: string })[];
 }
 
 const g = globalThis as unknown as { __btStore?: Store };
@@ -103,12 +107,41 @@ function upsertCustomer(name: string, phone: string | null, email?: string | nul
     email: email ?? null,
     notes: null,
     preferredBarberId: null,
+    cardCode: uniqueCardCode(),
     archived: false,
     anonymized: false,
     createdAt: nowIso(),
   };
   s.customers.push(c);
   return c;
+}
+
+function uniqueCardCode() {
+  let code = newCardCode();
+  while (store().customers.some((c) => c.cardCode === code)) code = newCardCode();
+  return code;
+}
+
+/** Demo store: loyalty data is created lazily (the store may predate this feature). */
+function loyaltyOf(customerId: string) {
+  const s = store();
+  s.loyalty ??= {};
+  s.loyaltyEvents ??= [];
+  const c = s.customers.find((x) => x.id === customerId);
+  if (c && !c.cardCode) c.cardCode = uniqueCardCode();
+  return (s.loyalty[customerId] ??= { points: 0, visits: 0 });
+}
+
+function loyaltyCardOf(customerId: string): LoyaltyCard {
+  const s = store();
+  const c = s.customers.find((x) => x.id === customerId);
+  if (!c) throw new DomainError("NOT_FOUND");
+  const l = loyaltyOf(customerId);
+  return {
+    customerId: c.id, name: c.name, phone: c.phone, email: c.email ?? null, cardCode: c.cardCode!,
+    points: l.points, visits: l.visits,
+    events: s.loyaltyEvents!.filter((e) => e.customerId === c.id).slice(-30).reverse().map(({ customerId: _c, ...e }) => e),
+  };
 }
 
 function assertBookable(barberId: string, startAt: Date, duration: number, excludeId?: string, allowPast = false) {
@@ -496,6 +529,41 @@ export const memoryRepo: Repo = {
     return clone(
       store().customers.filter((c) => (q?.includeArchived || !c.archived) && (!q?.ids || q.ids.includes(c.id))),
     );
+  },
+  async createCustomer(input) {
+    const phone = normalizePhone(input.phone);
+    if (!phone) throw new DomainError("INVALID_INPUT", "Numéro de téléphone invalide");
+    if (input.name.trim().length < 2) throw new DomainError("INVALID_INPUT", "Nom trop court");
+    return upsertCustomer(input.name.trim(), phone, input.email || null).id;
+  },
+  async getLoyaltyCard(customerId) {
+    return clone(loyaltyCardOf(customerId));
+  },
+  async addLoyaltyEvent(customerId, kind, note, actor) {
+    const l = loyaltyOf(customerId);
+    if (!store().customers.some((c) => c.id === customerId)) throw new DomainError("NOT_FOUND");
+    const delta = LOYALTY_DELTA[kind];
+    if (l.points + delta < 0) throw new DomainError("INVALID_TRANSITION", "Pas assez de tampons");
+    l.points += delta;
+    if (kind === "visit") l.visits += 1;
+    store().loyaltyEvents!.push({ id: newId(), customerId, kind, points: delta, note: note?.trim() || null, actorName: actor.name, createdAt: nowIso() });
+    return clone(loyaltyCardOf(customerId));
+  },
+  async findLoyaltyCustomer(query) {
+    const s = store();
+    s.customers.forEach((c) => loyaltyOf(c.id));
+    const code = query.trim().toUpperCase();
+    const phone = normalizePhone(query);
+    return s.customers.find((c) => c.cardCode === code || (phone && c.phone === phone))?.id ?? null;
+  },
+  async publicLoyaltyCard(cardCode, phone) {
+    const s = store();
+    s.customers.forEach((c) => loyaltyOf(c.id));
+    const p = normalizePhone(phone);
+    const c = s.customers.find((x) => x.cardCode === cardCode.trim().toUpperCase() && !!p && x.phone === p && !x.anonymized);
+    if (!c) return null;
+    const card = loyaltyCardOf(c.id);
+    return { firstName: c.name.split(" ")[0] ?? c.name, cardCode: card.cardCode, points: card.points, visits: card.visits, events: card.events.slice(0, 15).map(({ kind, points, createdAt }) => ({ kind, points, createdAt })) };
   },
   async getCustomer(id) {
     return clone(store().customers.find((c) => c.id === id) ?? null);

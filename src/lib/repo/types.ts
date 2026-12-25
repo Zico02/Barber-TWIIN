@@ -1,3 +1,4 @@
+import type { LoyaltyCard, LoyaltyKind, PublicLoyaltyCard } from "@/lib/domain/loyalty";
 import type {
   Appointment,
   AppointmentStatus,
@@ -139,6 +140,16 @@ export interface Repo {
 
   // ── Customers ──
   listCustomers(q?: { ids?: string[]; includeArchived?: boolean }): Promise<Customer[]>;
+  /** Staff: create a client (walk-in with no booking yet). Same phone = same client. */
+  createCustomer(input: { name: string; phone: string; email?: string | null }): Promise<string>;
+
+  // ── Loyalty card (staff) ──
+  getLoyaltyCard(customerId: string): Promise<LoyaltyCard>;
+  addLoyaltyEvent(customerId: string, kind: LoyaltyKind, note: string | null, actor: { id: string; name: string }): Promise<LoyaltyCard>;
+  /** Card code (TW-XXXXX) or phone number → client id. */
+  findLoyaltyCustomer(query: string): Promise<string | null>;
+  /** Public: phone + card code must both match. */
+  publicLoyaltyCard(cardCode: string, phone: string): Promise<PublicLoyaltyCard | null>;
   getCustomer(id: string): Promise<Customer | null>;
   updateCustomer(id: string, patch: Partial<Pick<Customer, "name" | "email" | "notes" | "archived" | "preferredBarberId">>): Promise<void>;
   anonymizeCustomer(id: string): Promise<void>;

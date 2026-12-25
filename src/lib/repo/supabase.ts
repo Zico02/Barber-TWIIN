@@ -18,6 +18,7 @@ import type {
 import { DomainError, type DomainErrorCode } from "@/lib/domain/errors";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { AppointmentQuery, Repo } from "./types";
+import type { LoyaltyCard } from "@/lib/domain/loyalty";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -109,7 +110,13 @@ const toAppointment = (r: Row): Appointment => ({
 
 const toCustomer = (r: Row): Customer => ({
   id: r.id, name: r.name, phone: r.phone ?? "", email: r.email, notes: r.notes,
-  preferredBarberId: r.preferred_barber_id, archived: r.archived, anonymized: r.anonymized, createdAt: r.created_at,
+  preferredBarberId: r.preferred_barber_id, cardCode: r.card_code ?? undefined, archived: r.archived, anonymized: r.anonymized, createdAt: r.created_at,
+});
+
+const toLoyaltyEvent = (e: Row) => ({ id: e.id ?? "", kind: e.kind, points: e.points, note: e.note ?? null, actorName: e.actor_name ?? null, createdAt: e.created_at });
+const toLoyaltyCard = (r: Row): LoyaltyCard => ({
+  customerId: r.customer_id, name: r.name, phone: r.phone ?? "", email: r.email ?? null, cardCode: r.card_code,
+  points: r.points ?? 0, visits: r.visits ?? 0, events: ((r.events ?? []) as Row[]).map(toLoyaltyEvent),
 });
 
 const toReview = (r: Row): Review => ({
@@ -361,6 +368,25 @@ export function createSupabaseRepo(clientFactory: () => Promise<SupabaseClient> 
       if (!q?.includeArchived) query = query.eq("archived", false);
       if (q?.ids) query = query.in("id", q.ids.length ? q.ids : ["00000000-0000-0000-0000-000000000000"]);
       return ((await run(query)) as Row[]).map(toCustomer);
+    },
+    async createCustomer(input) {
+      return (await run((await db()).rpc("staff_create_customer", { p_name: input.name, p_phone: input.phone, p_email: input.email ?? null }))) as string;
+    },
+    async getLoyaltyCard(customerId) {
+      return toLoyaltyCard((await run((await db()).rpc("staff_loyalty_card", { p_customer_id: customerId }))) as Row);
+    },
+    async addLoyaltyEvent(customerId, kind, note) {
+      // Actor is taken from the signed-in user inside the RPC.
+      return toLoyaltyCard((await run((await db()).rpc("staff_loyalty_add", { p_customer_id: customerId, p_kind: kind, p_note: note }))) as Row);
+    },
+    async findLoyaltyCustomer(query) {
+      return ((await run((await db()).rpc("staff_loyalty_find", { p_query: query }))) as string | null) ?? null;
+    },
+    async publicLoyaltyCard(cardCode, phone) {
+      const r = (await run((await db()).rpc("public_loyalty_card", { p_code: cardCode, p_phone: phone }))) as Row | null;
+      if (!r) return null;
+      return { firstName: r.first_name, cardCode: r.card_code, points: r.points ?? 0, visits: r.visits ?? 0,
+        events: ((r.events ?? []) as Row[]).map((e) => ({ kind: e.kind, points: e.points, createdAt: e.created_at })) };
     },
     async getCustomer(id) {
       const r = await run((await db()).from("customers").select("*").eq("id", id).maybeSingle());

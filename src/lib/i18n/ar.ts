@@ -7,7 +7,7 @@ export const ar: DeepPartial<Dict> = {
   meta: { title: "Barber TWIIN — حلاق راقٍ", description: "Barber TWIIN: اختر حلاقك، احجز موعدك عبر الإنترنت وتابع قائمة الانتظار مباشرة." },
   nav: {
     home: "الرئيسية", barbers: "حلاقونا", services: "الخدمات", gallery: "أعمالنا", booking: "الحجز", queue: "قائمة الانتظار",
-    about: "من نحن", contact: "اتصل بنا", lookup: "حجزي", login: "تسجيل الدخول", dashboard: "فضاء المهنيين", logout: "تسجيل الخروج", menu: "القائمة",
+    about: "من نحن", contact: "اتصل بنا", lookup: "حجزي", loyalty: "بطاقة الوفاء", login: "تسجيل الدخول", dashboard: "فضاء المهنيين", logout: "تسجيل الخروج", menu: "القائمة",
   },
   common: {
     bookNow: "احجز الآن", bookAppointment: "احجز موعدا", discoverWork: "اكتشف أعمالنا", viewAll: "عرض الكل", loading: "جار التحميل…",
@@ -47,6 +47,12 @@ export const ar: DeepPartial<Dict> = {
   queue: {
     title: "قائمة الانتظار", nowServing: "يُخدم الآن", next: "التالي", estimated: "الانتظار المقدر", ticket: "تذكرة",
     free: "متاح", busy: "مشغول", break: "استراحة", off: "غائب اليوم", empty: "لا أحد في الانتظار حاليا.",
+  },
+  loyalty: {
+    eyebrow: "الوفاء", title: "بطاقة الوفاء", subtitle: "حلاقة = طابع · صديق جديد = طابع · 10 طوابع = حلاقة مجانية.",
+    code: "رمز البطاقة", open: "عرض بطاقتي", notFound: "لا توجد بطاقة بهذا الرقم وهذا الرمز.",
+    stamps: "الطوابع", nextReward: "المكافأة القادمة", freeCut: "حلاقة مجانية", missing: "ينقصك", stampsN: "{n} طابع",
+    ready: "حلاقتك المجانية في انتظارك!", history: "السجل",
   },
   lookup: { title: "البحث عن حجزي", find: "بحث", cancelBtn: "إلغاء الموعد", rescheduleBtn: "تغيير الموعد", cancelled: "تم إلغاء الحجز", rescheduled: "تم تغيير الموعد بنجاح" },
   gallery: { title: "أعمالنا", all: "الكل" },

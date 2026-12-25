@@ -182,6 +182,8 @@ export interface Customer {
   email?: string | null;
   notes?: string | null;
   preferredBarberId?: string | null;
+  /** Loyalty card code (TW-XXXXX), shown to the client with their stamps. */
+  cardCode?: string;
   archived: boolean;
   anonymized: boolean;
   createdAt: string;

@@ -1,51 +1,57 @@
-/**
- * Promotions & loyalty — prepared for a future phase.
- * Disabled through `shop.settings.features`. The database tables
- * (`promotions`, `customer_loyalty`) already exist so enabling a feature
- * only requires implementing the rule below and turning the flag on.
- */
-import type { ShopSettings } from "./types";
+/** Loyalty card: 1 stamp per haircut, 1 per referred new client; 10 stamps = 1 free haircut. */
+export const STAMPS_FOR_REWARD = 10;
 
-export type PromotionKind = "code" | "first_visit" | "birthday" | "package" | "referral";
+export type LoyaltyKind = "visit" | "referral" | "redeem" | "correction";
 
-export interface Promotion {
-  id: string;
-  code: string | null;
-  kind: PromotionKind;
-  percentOff: number | null;
-  amountOff: number | null;
-  serviceIds: string[];
-  startsAt: string | null;
-  endsAt: string | null;
-  maxUses: number | null;
-  active: boolean;
-}
+/** Stamps each action adds (keep in sync with staff_loyalty_add). */
+export const LOYALTY_DELTA: Record<LoyaltyKind, number> = { visit: 1, referral: 1, redeem: -STAMPS_FOR_REWARD, correction: -1 };
 
-export interface LoyaltyAccount {
-  customerId: string;
-  points: number;
-  visits: number;
-  tier: "bronze" | "silver" | "gold" | "black";
-  referralCode: string | null;
-}
-
-export const LOYALTY_RULES = {
-  pointsPerDirham: 1,
-  freeVisitEvery: 10, // "Ten visits, one free"
-  tiers: { silver: 5, gold: 15, black: 30 },
+export const LOYALTY_LABEL: Record<LoyaltyKind, string> = {
+  visit: "Coupe",
+  referral: "Parrainage",
+  redeem: "Coupe offerte utilisée",
+  correction: "Correction",
 };
 
-export function tierFor(visits: number): LoyaltyAccount["tier"] {
-  const t = LOYALTY_RULES.tiers;
-  return visits >= t.black ? "black" : visits >= t.gold ? "gold" : visits >= t.silver ? "silver" : "bronze";
+export interface LoyaltyEvent {
+  id: string;
+  kind: LoyaltyKind;
+  points: number;
+  note: string | null;
+  actorName: string | null;
+  createdAt: string;
 }
 
-export function isNextVisitFree(visits: number) {
-  return (visits + 1) % LOYALTY_RULES.freeVisitEvery === 0;
+/** Full card, for staff. */
+export interface LoyaltyCard {
+  customerId: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  cardCode: string;
+  points: number;
+  visits: number;
+  events: LoyaltyEvent[];
 }
 
-export function applyPromotion(total: number, promo: Promotion | null, features: ShopSettings["features"]) {
-  if (!promo || !features.promotions || !promo.active) return { total, discount: 0 };
-  const discount = promo.percentOff ? Math.round((total * promo.percentOff) / 100) : (promo.amountOff ?? 0);
-  return { total: Math.max(0, total - discount), discount };
+/** What a client sees on /fidelite (first name only, no phone). */
+export interface PublicLoyaltyCard {
+  firstName: string;
+  cardCode: string;
+  points: number;
+  visits: number;
+  events: Pick<LoyaltyEvent, "kind" | "points" | "createdAt">[];
+}
+
+export function loyaltyProgress(points: number) {
+  const filled = Math.min(points, STAMPS_FOR_REWARD);
+  const rewardReady = points >= STAMPS_FOR_REWARD;
+  return { filled, rewardReady, missing: rewardReady ? 0 : STAMPS_FOR_REWARD - points, extra: Math.max(0, points - STAMPS_FOR_REWARD) };
+}
+
+export function newCardCode() {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let code = "TW-";
+  for (let i = 0; i < 5; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return code;
 }

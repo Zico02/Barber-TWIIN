@@ -7,7 +7,7 @@ export const en: Dict = {
   },
   nav: {
     home: "Home", barbers: "Our Barbers", services: "Services", gallery: "Our Work", booking: "Booking",
-    queue: "Waiting list", about: "About", contact: "Contact", lookup: "My booking", login: "Login",
+    queue: "Waiting list", about: "About", contact: "Contact", lookup: "My booking", loyalty: "My loyalty card", login: "Login",
     dashboard: "Staff area", logout: "Log out", menu: "Menu",
   },
   common: {
@@ -82,6 +82,23 @@ export const en: Dict = {
     empty: "Nobody is waiting right now.", updated: "Updated at {time}", shopWait: "Wait for a walk-in", noWait: "No wait",
     disclaimer: "Approximate time, may vary.", display: "Display mode",
     walkInHint: "No appointment? Come to the front desk to get a ticket.", freeIn: "Free in {n} min", almostDone: "Almost done", freeInLabel: "Free in",
+  },
+  loyalty: {
+    eyebrow: "Loyalty", title: "My loyalty card",
+    subtitle: "1 haircut = 1 stamp · 1 referred friend = 1 stamp · 10 stamps = 1 free haircut.",
+    code: "Card code", codeHint: "On your card or in the shop's WhatsApp message (e.g. TW-4K7Q2).",
+    open: "See my card", notFound: "No card matches this phone number and code.",
+    stamps: "Stamps", nextReward: "Next reward", freeCut: "Free haircut", missing: "You need", stampsN: "{n} more stamp(s)",
+    ready: "Your free haircut is waiting!", readyHint: "Show this card to your barber on your next visit.",
+    showBarber: "Show this code to your barber to get your stamp", history: "History",
+    noHistory: "No stamps yet: your first haircut is coming!", change: "Use another card", extra: "+{n} stamp(s) ahead",
+    noCard: "No card yet? Ask for one at the shop on your next haircut: it's free.",
+    how: [
+      { title: "One haircut = one stamp", text: "Your barber adds your stamp after every haircut." },
+      { title: "One referred friend = one stamp", text: "Bring a new client and get an extra stamp." },
+      { title: "10 stamps = free haircut", text: "Your 11th haircut is on us." },
+    ],
+    kinds: { visit: "Haircut", referral: "Referral", redeem: "Free haircut used", correction: "Correction" },
   },
   lookup: {
     eyebrow: "Customer area", title: "Find my booking", subtitle: "Enter your reference and the phone number used when booking.",

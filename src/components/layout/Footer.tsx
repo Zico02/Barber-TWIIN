@@ -47,6 +47,7 @@ export function Footer({ t, shop }: { t: Dict; shop: Shop }) {
                 ["/file-attente", t.nav.queue],
                 ["/connexion", t.nav.dashboard],
                 ["/ma-reservation", t.nav.lookup],
+                ["/fidelite", t.nav.loyalty],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-gold-light">

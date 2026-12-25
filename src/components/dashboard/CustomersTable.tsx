@@ -2,7 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Phone, Archive, EyeOff, Trash2, ArchiveRestore } from "lucide-react";
+import { Search, Phone, Archive, EyeOff, Trash2, ArchiveRestore, Gift, UserPlus } from "lucide-react";
 import type { AppointmentStatus, Customer } from "@/lib/domain/types";
 import { formatPhone, whatsappLink } from "@/lib/domain/phone";
 import { formatDH } from "@/lib/domain/pricing";
@@ -13,6 +13,9 @@ import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { EmptyState, StatusBadge } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand/SocialIcons";
+import { createCustomerAction, findLoyaltyCustomerAction } from "@/actions/loyalty";
+import { LoyaltyPanel } from "@/components/loyalty/LoyaltyPanel";
+import { Field } from "@/components/ui";
 
 export interface CustomerRow {
   customer: Customer;
@@ -27,9 +30,36 @@ export interface CustomerRow {
   history: { id: string; date: string; status: AppointmentStatus; services: string; barber: string; amount: number; note: string | null }[];
 }
 
-export function CustomersTable({ rows, canArchive, canDelete, showSpending, showArchived }: { rows: CustomerRow[]; canArchive: boolean; canDelete: boolean; showSpending: boolean; showArchived: boolean }) {
+export function CustomersTable({
+  rows,
+  canArchive,
+  canDelete,
+  showSpending,
+  showArchived,
+  initialCardCustomerId = null,
+}: {
+  rows: CustomerRow[];
+  canArchive: boolean;
+  canDelete: boolean;
+  showSpending: boolean;
+  showArchived: boolean;
+  /** Opened from a scanned loyalty QR code (/dashboard/clients?carte=TW-XXXXX). */
+  initialCardCustomerId?: string | null;
+}) {
+  const toast = useToast();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<CustomerRow | null>(null);
+  const [cardFor, setCardFor] = useState<string | null>(initialCardCustomerId);
+  const [creating, setCreating] = useState(false);
+  const [finding, startFind] = useTransition();
+  // Search box: a card code (TW-XXXXX) or a phone number opens the loyalty card directly.
+  const findCard = () =>
+    startFind(async () => {
+      const r = await findLoyaltyCustomerAction(q);
+      if (!r.ok) return toast("error", r.message);
+      if (!r.data) return toast("error", "Aucun client avec ce code ou ce numéro. Créez-le avec « Nouveau client ».");
+      setCardFor(r.data);
+    });
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? rows.filter((r) => r.customer.name.toLowerCase().includes(s) || r.customer.phone.replace(/\D/g, "").includes(s.replace(/\D/g, "") || "§")) : rows;
@@ -40,8 +70,14 @@ export function CustomersTable({ rows, canArchive, canDelete, showSpending, show
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative max-w-sm flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-dim" />
-          <input className="field ps-9" placeholder="Nom ou téléphone…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher un client" />
+          <input className="field ps-9" placeholder="Nom, téléphone ou code carte (TW-…)" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && /^tw-/i.test(q.trim()) && findCard()} aria-label="Rechercher un client" />
         </div>
+        <button className="btn-outline btn-sm" onClick={findCard} disabled={finding || q.trim().length < 4} title="Code carte (TW-XXXXX) ou téléphone">
+          <Gift className="h-4 w-4" /> Carte fidélité
+        </button>
+        <button className="btn-gold btn-sm" onClick={() => setCreating(true)}>
+          <UserPlus className="h-4 w-4" /> Nouveau client
+        </button>
         {canArchive && (
           <Link href={showArchived ? "/dashboard/clients" : "/dashboard/clients?archived=1"} className="btn-ghost btn-sm">
             {showArchived ? "Masquer les archivés" : "Voir les archivés"}
@@ -87,7 +123,63 @@ export function CustomersTable({ rows, canArchive, canDelete, showSpending, show
         </div>
       )}
       {open && <CustomerDialog row={open} onClose={() => setOpen(null)} canArchive={canArchive} canDelete={canDelete} showSpending={showSpending} />}
+      {cardFor && (
+        <Dialog open onClose={() => setCardFor(null)} title="Carte fidélité">
+          <LoyaltyPanel customerId={cardFor} />
+        </Dialog>
+      )}
+      {creating && (
+        <NewCustomerDialog
+          onClose={() => setCreating(false)}
+          onCreated={(id) => {
+            setCreating(false);
+            setCardFor(id);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Staff: register a client (name, phone, optional email); their loyalty card opens right after. */
+function NewCustomerDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const toast = useToast();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [pending, start] = useTransition();
+  const save = () =>
+    start(async () => {
+      const r = await createCustomerAction({ name, phone, email });
+      if (!r.ok) return toast("error", r.message);
+      toast("success", "Client enregistré");
+      router.refresh();
+      onCreated(r.data);
+    });
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="Nouveau client"
+      footer={
+        <button className="btn-gold btn-sm" disabled={pending || name.trim().length < 2 || phone.trim().length < 6} onClick={save}>
+          <UserPlus className="h-4 w-4" /> Enregistrer et ouvrir sa carte
+        </button>
+      }
+    >
+      <div className="grid gap-4">
+        <Field label="Nom complet" htmlFor="nc-name">
+          <input id="nc-name" className="field" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        </Field>
+        <Field label="Téléphone" htmlFor="nc-phone" hint="Si ce numéro existe déjà, sa fiche est réutilisée.">
+          <input id="nc-phone" className="field" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06 12 34 56 78" />
+        </Field>
+        <Field label="E-mail (facultatif)" htmlFor="nc-email">
+          <input id="nc-email" className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+      </div>
+    </Dialog>
   );
 }
 
@@ -112,6 +204,7 @@ function CustomerDialog({ row, onClose, canArchive, canDelete, showSpending }: {
     <Dialog open onClose={onClose} title={c.name} size="lg">
       <div className="grid gap-6 md:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
+          <LoyaltyPanel customerId={c.id} />
           <dl className="grid grid-cols-2 gap-3 text-sm">
             {[
               ["Visites", row.visits],

@@ -85,7 +85,7 @@ export function Navbar({ staff }: { staff: boolean }) {
       {open && (
         <div className="marble marble-soft h-[calc(100dvh-4rem)] overflow-y-auto border-t border-hair xl:hidden">
           <ul className="flex flex-col px-6 py-6">
-            {[...links, { href: "/ma-reservation", label: t.nav.lookup }, { href: staff ? "/dashboard" : "/connexion", label: staff ? t.nav.dashboard : t.nav.login }].map((l) => (
+            {[...links, { href: "/ma-reservation", label: t.nav.lookup }, { href: "/fidelite", label: t.nav.loyalty }, { href: staff ? "/dashboard" : "/connexion", label: staff ? t.nav.dashboard : t.nav.login }].map((l) => (
               <li key={l.href} className="border-b border-hair/60">
                 <Link href={l.href} className={clsx("block py-4 font-serif text-2xl", active(l.href) ? "text-gold-light" : "text-ivory")}>
                   {l.label}
