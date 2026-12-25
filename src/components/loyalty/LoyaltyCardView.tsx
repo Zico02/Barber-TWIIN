@@ -37,13 +37,13 @@ export function LoyaltyCardView({ name, cardCode, points, showQr = true, classNa
               <Scissors className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-gold-light">Barber TWIIN</p>
+              <p className="whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[0.18em] text-gold-light">Barber TWIIN</p>
               <p className="truncate text-sm text-ivory">{name}</p>
             </div>
           </div>
           <div className="text-end">
             <p className="text-[10px] uppercase tracking-[0.2em] text-ivory-muted">{L.stamps}</p>
-            <p className="font-serif text-3xl leading-none text-gold-light tabular-nums">
+            <p className="whitespace-nowrap font-serif text-3xl leading-none text-gold-light tabular-nums">
               {filled} <span className="text-xl text-ivory-dim">/ {STAMPS_FOR_REWARD}</span>
             </p>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { Gift, Minus, Scissors, Send, UserPlus } from "lucide-react";
 import { addLoyaltyEventAction, getLoyaltyCardAction } from "@/actions/loyalty";
 import { LOYALTY_LABEL, STAMPS_FOR_REWARD, type LoyaltyCard, type LoyaltyKind } from "@/lib/domain/loyalty";
@@ -11,12 +12,14 @@ import { WhatsAppIcon } from "@/components/brand/SocialIcons";
 import { LoyaltyCardView } from "./LoyaltyCardView";
 
 /** Staff view of a client's loyalty card: stamps, + Coupe / + Parrainage / free haircut / correction, history. */
-export function LoyaltyPanel({ customerId, onChange }: { customerId: string; onChange?: (card: LoyaltyCard) => void }) {
+export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: string; onChange?: (card: LoyaltyCard) => void; /** id of an element elsewhere (e.g. the profile's right column) to show the stamp history in */ historyIn?: string }) {
   const toast = useToast();
   const [card, setCard] = useState<LoyaltyCard | null>(null);
   const [referral, setReferral] = useState("");
   const [askReferral, setAskReferral] = useState(false);
   const [pending, start] = useTransition();
+  const [historyTarget, setHistoryTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => setHistoryTarget(historyIn ? document.getElementById(historyIn) : null), [historyIn]);
 
   useEffect(() => {
     let alive = true;
@@ -44,6 +47,31 @@ export function LoyaltyPanel({ customerId, onChange }: { customerId: string; onC
     });
 
   if (!card) return <Skeleton className="h-72 w-full" />;
+
+  const history = (
+    <div>
+        <p className="label">Historique des tampons</p>
+        {card.events.length === 0 ? (
+          <p className="text-sm text-ivory-dim">Aucun tampon pour le moment.</p>
+        ) : (
+          <ul className="max-h-48 divide-y divide-hair overflow-y-auto rounded border border-hair">
+            {card.events.map((e) => (
+              <li key={e.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                <span className="min-w-0">
+                  <span className="text-ivory">{LOYALTY_LABEL[e.kind]}</span>
+                  {e.note && <span className="text-ivory-dim"> · {e.note}</span>}
+                  <span className="block text-ivory-dim">
+                    {formatDateShort(e.createdAt)} {formatTime(e.createdAt)}
+                    {e.actorName ? ` · par ${e.actorName}` : ""}
+                  </span>
+                </span>
+                <span className={e.points > 0 ? "font-semibold text-gold-light" : "font-semibold text-ivory-dim"}>{e.points > 0 ? `+${e.points}` : e.points}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+  );
 
   const ready = card.points >= STAMPS_FOR_REWARD;
   const cardUrl = typeof window !== "undefined" ? `${window.location.origin}/fidelite?carte=${card.cardCode}` : "";
@@ -93,28 +121,7 @@ export function LoyaltyPanel({ customerId, onChange }: { customerId: string; onC
         </a>
       )}
 
-      <div>
-        <p className="label">Historique des tampons</p>
-        {card.events.length === 0 ? (
-          <p className="text-sm text-ivory-dim">Aucun tampon pour le moment.</p>
-        ) : (
-          <ul className="max-h-48 divide-y divide-hair overflow-y-auto rounded border border-hair">
-            {card.events.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-                <span className="min-w-0">
-                  <span className="text-ivory">{LOYALTY_LABEL[e.kind]}</span>
-                  {e.note && <span className="text-ivory-dim"> · {e.note}</span>}
-                  <span className="block text-ivory-dim">
-                    {formatDateShort(e.createdAt)} {formatTime(e.createdAt)}
-                    {e.actorName ? ` · par ${e.actorName}` : ""}
-                  </span>
-                </span>
-                <span className={e.points > 0 ? "font-semibold text-gold-light" : "font-semibold text-ivory-dim"}>{e.points > 0 ? `+${e.points}` : e.points}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {historyIn ? historyTarget && createPortal(history, historyTarget) : history}
     </div>
   );
 }

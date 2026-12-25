@@ -204,7 +204,7 @@ function CustomerDialog({ row, onClose, canArchive, canDelete, showSpending }: {
     <Dialog open onClose={onClose} title={c.name} size="lg">
       <div className="grid gap-6 md:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
-          <LoyaltyPanel customerId={c.id} />
+          <LoyaltyPanel customerId={c.id} historyIn={`loyalty-history-${c.id}`} />
           <dl className="grid grid-cols-2 gap-3 text-sm">
             {[
               ["Visites", row.visits],
@@ -281,6 +281,8 @@ function CustomerDialog({ row, onClose, canArchive, canDelete, showSpending }: {
               </li>
             ))}
           </ul>
+          {/* Stamp history (rendered here by the loyalty card on the left) */}
+          <div id={`loyalty-history-${c.id}`} className="mt-5" />
         </div>
       </div>
 
