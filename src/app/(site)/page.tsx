@@ -195,7 +195,7 @@ export default async function HomePage() {
       <section className="section border-t border-hair">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.galleryEyebrow} title={t.home.galleryTitle} text={t.home.galleryText} />
-          <GalleryGrid items={portfolio} barbers={barberNames} filters={false} limit={8} />
+          <GalleryGrid items={portfolio} barbers={barberNames} filters={false} limit={12} />
           <div className="mt-10 text-center">
             <Link href="/realisations" className="btn-outline">
               {t.common.discoverWork}
