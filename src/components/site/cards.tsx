@@ -109,11 +109,13 @@ export function BarberContact({ barber, className }: { barber: Barber; className
 
 export function BarberCard({ barber, t }: { barber: Barber; t: Dict }) {
   return (
-    <article className="card card-hover group overflow-hidden">
+    // Same structure on every card (equal height, buttons aligned at the bottom), whatever the
+    // number of specialties or whether the barber has a phone number.
+    <article className="card card-hover group flex h-full flex-col overflow-hidden">
       <Link href={`/barbiers/${barber.slug}`} className="block">
         <BarberPortrait barber={barber} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.02]" />
       </Link>
-      <div className="p-6">
+      <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-serif text-3xl">{barber.name}</h3>
           {barber.reviewCount > 0 && (
@@ -125,18 +127,26 @@ export function BarberCard({ barber, t }: { barber: Barber; t: Dict }) {
         </div>
         <p className="mt-1 text-xs uppercase tracking-[0.2em] text-gold">{barber.title}</p>
         {barber.experienceYears > 0 && <p className="mt-3 text-sm text-ivory-muted">{fmt(t.barbers.experience, { n: barber.experienceYears })}</p>}
-        <ul className="mt-4 flex flex-wrap gap-1.5">
+        <ul className="mt-4 flex flex-wrap content-start gap-1.5">
           {barber.specialties.map((s) => (
             <li key={s} className="rounded-sm border border-hair px-2 py-0.5 text-[11px] text-ivory-muted">
               {s}
             </li>
           ))}
         </ul>
-        <div className="mt-6 flex gap-2">
-          <Link href={`/reservation?barber=${barber.id}`} className="btn-gold btn-sm flex-1">
+        <div className="mt-auto grid gap-2 pt-6">
+          <Link href={`/reservation?barber=${barber.id}`} className="btn-gold btn-sm w-full whitespace-nowrap">
             {fmt(t.barbers.bookWith, { name: barber.name })}
           </Link>
-          <BarberContact barber={barber} />
+          {/* Call / WhatsApp; an invisible placeholder keeps the same height when there is no number */}
+          <div className={clsx("grid grid-cols-2 gap-2", !barber.phone && "invisible")} aria-hidden={!barber.phone || undefined}>
+            <a href={barber.phone ? `tel:${barber.phone}` : undefined} className="btn-outline btn-sm" aria-label={`Appeler ${barber.name}`} tabIndex={barber.phone ? undefined : -1}>
+              <Phone className="h-4 w-4" />
+            </a>
+            <a href={barber.phone ? whatsappLink(barber.phone) : undefined} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm" aria-label={`WhatsApp ${barber.name}`} tabIndex={barber.phone ? undefined : -1}>
+              <WhatsAppIcon className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </div>
     </article>

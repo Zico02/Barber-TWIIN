@@ -83,7 +83,7 @@ export function BarberLineup({ barbers, order }: { barbers: Barber[]; order: str
     return (
       <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-5 xl:gap-4">
         {lineup.map((b, i) => (
-          <div key={b.id} className="w-[80%] shrink-0 snap-center animate-rise md:w-auto" style={{ animationDelay: `${i * 120}ms` }}>
+          <div key={b.id} className="h-auto w-[80%] shrink-0 snap-center animate-rise md:h-full md:w-auto" style={{ animationDelay: `${i * 120}ms` }}>
             <BarberCard barber={b} t={t} />
           </div>
         ))}
