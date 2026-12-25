@@ -123,9 +123,9 @@ function Player({ barber, phase, side, tier }: { barber: Barber; phase: Phase; s
       className={clsx(
         "group relative flex h-full flex-col items-center justify-end",
         // Overlapping like a formation: centre in front, outer barbers behind and a little lower.
-        centre ? "z-30 w-[27%]" : outer ? "z-10 w-[21%]" : "z-20 w-[24%]",
-        side === "left" && (outer ? "-me-[4%]" : "-me-[5%]"),
-        side === "right" && (outer ? "-ms-[4%]" : "-ms-[5%]"),
+        centre ? "z-30 w-[27%]" : outer ? "z-10 mb-[1.5%] w-[22%]" : "z-20 w-[24%]",
+        side === "left" && (outer ? "-me-[2%]" : "-me-[5%]"),
+        side === "right" && (outer ? "-ms-[2%]" : "-ms-[5%]"),
       )}
     >
       {/* Soft stage glow behind the barber on hover */}
@@ -134,7 +134,7 @@ function Player({ barber, phase, side, tier }: { barber: Barber; phase: Phase; s
         className={clsx(
           "relative w-full transition-all ease-out",
           // Ziko's photo is framed tighter, so he gets a slightly taller box to match Reda's height.
-          centre ? "h-[92%]" : outer ? "h-[70%]" : barber.slug === "ziko" ? "h-[86%]" : "h-[80%]",
+          centre ? "h-[92%]" : outer ? "h-[75%]" : barber.slug === "ziko" ? "h-[86%]" : "h-[80%]",
           phase === 0 && `opacity-0 ${from} blur-sm duration-0`,
           phase === 1 && "translate-x-0 opacity-40 blur-[2px] brightness-150 duration-500",
           phase >= 2 && "translate-x-0 opacity-100 blur-0 brightness-100 duration-500",
