@@ -149,6 +149,8 @@ export interface Repo {
   /** Card code (TW-XXXXX) or phone number → client id. */
   findLoyaltyCustomer(query: string): Promise<string | null>;
   /** Public: phone + card code must both match. */
+  /** Card code of a client created by this very booking; null for an existing client (never leak their code). */
+  newClientCardCode(reference: string, phone: string): Promise<string | null>;
   publicLoyaltyCard(cardCode: string, phone: string): Promise<PublicLoyaltyCard | null>;
   getCustomer(id: string): Promise<Customer | null>;
   updateCustomer(id: string, patch: Partial<Pick<Customer, "name" | "phone" | "email" | "notes" | "archived" | "preferredBarberId">>): Promise<void>;

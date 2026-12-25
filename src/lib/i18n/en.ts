@@ -92,6 +92,8 @@ export const en: Dict = {
     ready: "Your free haircut is waiting!", readyHint: "Show this card to your barber on your next visit.",
     showBarber: "Show this code to your barber to get your stamp", history: "History",
     noHistory: "No stamps yet: your first haircut is coming!", change: "Use another card", extra: "+{n} stamp(s) ahead",
+    bookingCode: "Your card code: keep it. With your phone number, it opens your card and shows your stamps.",
+    bookingAsk: "Open your card with your phone number and card code. Don't have your code? Ask your barber.",
     noCard: "No card yet? Ask for one at the shop on your next haircut: it's free.",
     how: [
       { title: "One haircut = one stamp", text: "Your barber adds your stamp after every haircut." },

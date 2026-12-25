@@ -202,6 +202,8 @@ export const fr = {
     ready: "Votre coupe offerte vous attend !", readyHint: "Montrez cette carte au barbier lors de votre prochaine visite.",
     showBarber: "Montrez ce code au barbier pour recevoir votre tampon", history: "Historique",
     noHistory: "Pas encore de tampon : votre première coupe arrive !", change: "Changer de carte", extra: "+{n} tampon(s) d'avance",
+    bookingCode: "Votre code de carte : gardez-le. Avec votre numéro de téléphone, il ouvre votre carte et affiche vos tampons.",
+    bookingAsk: "Ouvrez votre carte avec votre téléphone et votre code. Vous n'avez pas votre code ? Demandez-le à votre barbier.",
     noCard: "Pas encore de carte ? Demandez-la au salon lors de votre prochaine coupe : c'est gratuit.",
     how: [
       { title: "Une coupe = un tampon", text: "Le barbier ajoute votre tampon après chaque coupe." },

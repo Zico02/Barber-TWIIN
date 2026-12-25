@@ -53,6 +53,8 @@ export const ar: DeepPartial<Dict> = {
     code: "رمز البطاقة", open: "عرض بطاقتي", notFound: "لا توجد بطاقة بهذا الرقم وهذا الرمز.",
     stamps: "الطوابع", nextReward: "المكافأة القادمة", freeCut: "حلاقة مجانية", missing: "ينقصك", stampsN: "{n} طابع",
     ready: "حلاقتك المجانية في انتظارك!", history: "السجل",
+    bookingCode: "رمز بطاقتك: احتفظ به. مع رقم هاتفك يفتح بطاقتك ويعرض طوابعك.",
+    bookingAsk: "افتح بطاقتك برقم هاتفك ورمز البطاقة. ليس لديك الرمز؟ اطلبه من حلاقك.",
   },
   lookup: { title: "البحث عن حجزي", find: "بحث", cancelBtn: "إلغاء الموعد", rescheduleBtn: "تغيير الموعد", cancelled: "تم إلغاء الحجز", rescheduled: "تم تغيير الموعد بنجاح" },
   gallery: { title: "أعمالنا", all: "الكل" },

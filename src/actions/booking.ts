@@ -75,7 +75,11 @@ export async function createBookingAction(input: BookingInput) {
       .addNotification({ appointmentId: appt.id, customerId: appt.customerId, channel: "whatsapp", template: "booking_confirmation", to: data.phone, body: message, status: "queued" })
       .catch(() => undefined);
 
+    // Extra only: a problem here must never fail a booking that is already saved.
+    const cardCode = await repo.newClientCardCode(appt.reference, data.phone).catch(() => null);
+
     return {
+      cardCode,
       reference: appt.reference,
       startAt: arrival,
       endAt: serviceEnd,

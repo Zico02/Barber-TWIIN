@@ -383,6 +383,9 @@ export function createSupabaseRepo(clientFactory: () => Promise<SupabaseClient> 
     async findLoyaltyCustomer(query) {
       return ((await run((await db()).rpc("staff_loyalty_find", { p_query: query }))) as string | null) ?? null;
     },
+    async newClientCardCode(reference, phone) {
+      return (await run((await db()).rpc("public_booking_card_code", { p_reference: reference, p_phone: phone }))) as string | null;
+    },
     async publicLoyaltyCard(cardCode, phone) {
       const r = (await run((await db()).rpc("public_loyalty_card", { p_code: cardCode, p_phone: phone }))) as Row | null;
       if (!r) return null;

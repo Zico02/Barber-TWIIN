@@ -531,6 +531,20 @@ function BookingSuccess({ data }: { data: Success }) {
         <QrTicket reference={data.reference} startAt={data.startAt} barberName={data.barberName} />
       </div>
       <p className="mx-auto mt-4 max-w-md text-xs text-ivory-dim">{t.booking.keepRef}</p>
+      <div className="card mx-auto mt-8 max-w-md p-5" data-loyalty-code>
+        <p className="eyebrow">{t.loyalty.title}</p>
+        {data.cardCode ? (
+          <>
+            <p dir="ltr" className="mt-3 font-serif text-3xl tracking-[0.14em] text-gold-light">{data.cardCode}</p>
+            <p className="mt-2 text-sm text-ivory-muted">{t.loyalty.bookingCode}</p>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-ivory-muted">{t.loyalty.bookingAsk}</p>
+        )}
+        <Link href={data.cardCode ? `/fidelite?carte=${data.cardCode}` : "/fidelite"} className="btn-outline btn-sm mt-4">
+          {t.loyalty.open}
+        </Link>
+      </div>
       <Ornament className="my-8" />
       <div className="text-start">
         <Summary

@@ -556,6 +556,14 @@ export const memoryRepo: Repo = {
     const phone = normalizePhone(query);
     return s.customers.find((c) => c.cardCode === code || (phone && c.phone === phone))?.id ?? null;
   },
+  async newClientCardCode(reference, phone) {
+    const s = store();
+    const p = normalizePhone(phone);
+    const a = s.appointments.find((x) => x.reference === reference && x.customerPhone === p);
+    if (!a?.customerId || s.appointments.some((x) => x.customerId === a.customerId && x.id !== a.id)) return null;
+    const card = loyaltyCardOf(a.customerId);
+    return card.events.length ? null : card.cardCode;
+  },
   async publicLoyaltyCard(cardCode, phone) {
     const s = store();
     s.customers.forEach((c) => loyaltyOf(c.id));
