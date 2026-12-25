@@ -187,7 +187,7 @@ export default async function HomePage() {
       <section className="section">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.barbersEyebrow} title={t.home.barbersTitle} text={t.home.barbersText} />
-          <BarberLineup barbers={barbers} centreSlug="nasro" leftSlug="reda" rightSlug="ziko" />
+          <BarberLineup barbers={barbers} order={["nassim", "reda", "nasro", "ziko", "fahd"]} />
         </div>
       </section>
 

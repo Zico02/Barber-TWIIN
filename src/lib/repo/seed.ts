@@ -74,7 +74,7 @@ export const seedServices: Service[] = [
 
 const allServices = seedServices.map((s) => s.id);
 
-const barber = (n: number, slug: string, name: string, phone: string, specialties: string[]): Barber => ({
+const barber = (n: number, slug: string, name: string, phone: string | null, specialties: string[]): Barber => ({
   id: B(n),
   slug,
   name,
@@ -101,6 +101,8 @@ export const seedBarbers: Barber[] = [
   barber(2, "nasro", "Nasro", "+212771357199", ["Coupe", "Barbe", "Contour"]),
   // Lineup animation uses a waist-level crop so Ziko matches Reda and Nasro; cards show the full photo.
   { ...barber(3, "ziko", "Ziko", "+212771539075", ["Fade", "Burst fade", "Coupe texturée"]), lineupPhotoUrl: "/images/barbers/ziko-lineup.webp" },
+  barber(4, "nassim", "Nassim", null, ["Taper", "Buzz cut", "Coupe bouclée"]),
+  barber(5, "fahd", "Fahd", null, ["Fade", "Couleur", "Coupe bouclée"]),
 ];
 
 /**
@@ -146,6 +148,10 @@ export const seedPortfolio: PortfolioImage[] = (
     ["taper", "Mullet taper", "reda"],
     ["fade", "Burst fade bouclé", "nasro"],
     ["fade", "Low fade & design", "reda"],
+    ["fade", "Spiky couleur & fade", "fahd"],
+    ["taper", "Taper bouclé & design", "nassim"],
+    ["fade", "Drop fade bouclé", "fahd"],
+    ["classic", "Buzz cut platine", "nassim"],
   ] as const
 ).map(([category, title, slug], i) => ({
   id: `p-${i + 1}`,
@@ -164,6 +170,8 @@ export const DEMO_USERS: (Session & { password: string; label: string })[] = [
   { userId: "u-reda", name: "Reda", email: "reda@barbertwiin.ma", role: "barber", barberId: B(1), customerId: null, canViewRevenue: false, password: "demo", label: "Barbier — Reda" },
   { userId: "u-nasro", name: "Nasro", email: "nasro@barbertwiin.ma", role: "barber", barberId: B(2), customerId: null, canViewRevenue: false, password: "demo", label: "Barbier — Nasro" },
   { userId: "u-ziko", name: "Ziko", email: "ziko@barbertwiin.ma", role: "barber", barberId: B(3), customerId: null, canViewRevenue: false, password: "demo", label: "Barbier — Ziko" },
+  { userId: "u-nassim", name: "Nassim", email: "nassim@barbertwiin.ma", role: "barber", barberId: B(4), customerId: null, canViewRevenue: false, password: "demo", label: "Barbier — Nassim" },
+  { userId: "u-fahd", name: "Fahd", email: "fahd@barbertwiin.ma", role: "barber", barberId: B(5), customerId: null, canViewRevenue: false, password: "demo", label: "Barbier — Fahd" },
   { userId: "u-accueil", name: "Accueil", email: "accueil@barbertwiin.ma", role: "receptionist", barberId: null, customerId: null, canViewRevenue: false, password: "demo", label: "Réception" },
 ];
 
