@@ -102,7 +102,7 @@ export const seedBarbers: Barber[] = [
   // Lineup animation uses a waist-level crop so Ziko matches Reda and Nasro; cards show the full photo.
   { ...barber(3, "ziko", "Ziko", "+212771539075", ["Fade", "Burst fade", "Coupe texturée"]), lineupPhotoUrl: "/images/barbers/ziko-lineup.webp" },
   barber(4, "nassim", "Nassim", null, ["Taper", "Buzz cut", "Coupe bouclée"]),
-  barber(5, "fahd", "Fahd", null, ["Fade", "Couleur", "Coupe bouclée"]),
+  barber(5, "fahd", "Fahd", "+212779540914", ["Fade", "Couleur", "Coupe bouclée"]),
 ];
 
 /**
