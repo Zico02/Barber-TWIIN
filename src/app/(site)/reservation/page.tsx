@@ -47,7 +47,13 @@ export default async function ReservationPage({ searchParams }: { searchParams: 
             today={today}
             maxDaysAhead={shop.settings.maxDaysAhead}
             freeUntilHours={shop.settings.cancellation.freeUntilHours}
-            initial={{ serviceIds: validService, barberId: validBarber ?? (validService.length && sp.date ? "any" : null), date: validDate }}
+            initial={{
+              serviceIds: validService,
+              barberId: validBarber ?? (validService.length && sp.date ? "any" : null),
+              date: validDate,
+              // QR code in the shop: /reservation?start=barber opens on « Choisissez votre barbier »
+              startWithBarber: sp.start === "barber",
+            }}
           />
         </div>
       </section>

@@ -28,7 +28,7 @@ interface Props {
   today: string;
   maxDaysAhead: number;
   freeUntilHours: number;
-  initial: { serviceIds: string[]; barberId: string | null; date: string | null };
+  initial: { serviceIds: string[]; barberId: string | null; date: string | null; startWithBarber?: boolean };
 }
 
 type Success = Extract<Awaited<ReturnType<typeof createBookingAction>>, { ok: true }>["data"];
@@ -55,8 +55,16 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
   const [refreshKey, setRefreshKey] = useState(0);
   const [done, setDone] = useState<Success | null>(null);
 
-  const initialStep: Step = initial.serviceIds.length ? (initial.barberId ? 2 : 1) : 0;
+  // Step order. `step` is the position on screen; `cur` is the logical step shown there
+  // (0 services · 1 barber · 2 date & time · 3 details · 4 review). From the shop's QR code the
+  // client picks the barber first, then the services.
+  const ORDER: Step[] = initial.startWithBarber ? [1, 0, 2, 3, 4] : [0, 1, 2, 3, 4];
+  const initialStep: Step = initial.startWithBarber ? 0 : initial.serviceIds.length ? (initial.barberId ? 2 : 1) : 0;
   const [step, setStep] = useState<Step>(initialStep);
+  const cur = ORDER[step]!;
+  // Barber chosen first: only list what that barber offers.
+  const chosenFirst = initial.startWithBarber && barberId && barberId !== ANY ? barbers.find((b) => b.id === barberId) : null;
+  const offeredServices = chosenFirst ? services.filter((s) => chosenFirst.serviceIds.includes(s.id)) : services;
 
   const eligible = useMemo(() => barbersForServices(barbers, serviceIds), [barbers, serviceIds]);
   const effectiveBarber = slot ? barbers.find((b) => b.id === slot.barberId) : barbers.find((b) => b.id === barberId) ?? null;
@@ -95,8 +103,8 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
   };
 
   const next = () => {
-    if (step === 3 && !validateInfo()) return;
-    if (canNext[step]) setStep((s) => Math.min(4, s + 1) as Step);
+    if (cur === 3 && !validateInfo()) return;
+    if (canNext[cur]) setStep((s) => Math.min(4, s + 1) as Step);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const back = () => setStep((s) => Math.max(0, s - 1) as Step);
@@ -140,7 +148,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
 
   if (done) return <BookingSuccess data={done} />;
 
-  const steps = t.booking.steps;
+  const steps = ORDER.map((i) => t.booking.steps[i]!);
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div>
@@ -170,10 +178,10 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
         </ol>
 
         <div className="card min-h-[420px] p-5 sm:p-8">
-          {step === 0 && (
+          {cur === 0 && (
             <StepWrap title={t.booking.chooseServices}>
               <ul className="grid gap-3 sm:grid-cols-2">
-                {services.map((s) => {
+                {offeredServices.map((s) => {
                   const on = serviceIds.includes(s.id);
                   return (
                     <li key={s.id}>
@@ -216,7 +224,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 1 && (
+          {cur === 1 && (
             <StepWrap title={t.booking.chooseBarber} hint={t.booking.barberFilterNote}>
               {eligible.length === 0 ? (
                 <p className="rounded border border-bad/40 bg-bad-bg p-4 text-sm text-ivory">{t.booking.noBarber}</p>
@@ -258,7 +266,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 2 && (
+          {cur === 2 && (
             <StepWrap title={t.booking.chooseDate}>
               <DateStrip today={today} days={Math.min(21, maxDaysAhead + 1)} value={date} onChange={(d) => { setDate(d); setSlot(null); }} isOff={isOff} />
               <p className="mt-6 font-serif text-2xl first-letter:uppercase text-gold-light">
@@ -267,7 +275,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 2 && (
+          {cur === 2 && (
             <StepWrap title={t.booking.chooseTime} hint={`${formatDuration(totalDuration)} · ${new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))}`}>
               <SlotGrid barberIds={slotBarbers} date={date} serviceIds={serviceIds} value={slot?.start ?? null} onPick={setSlot} refreshKey={refreshKey} barberNames={barberNames} homeVisit={homeVisit} />
               {homeVisit && <p className="mt-4 flex items-center gap-2 text-xs text-gold-light"><Home className="h-3.5 w-3.5" /> {t.booking.homeArrival} · {t.booking.homeInfo}</p>}
@@ -279,7 +287,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 3 && (
+          {cur === 3 && (
             <StepWrap title={t.booking.yourInfo}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
@@ -309,7 +317,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 3 && (
+          {cur === 3 && (
             <StepWrap title={t.booking.noteTitle}>
               <div className="mb-3 flex flex-wrap gap-2">
                 {t.booking.noteExamples.map((ex) => (
@@ -341,7 +349,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
             </StepWrap>
           )}
 
-          {step === 4 && slot && (
+          {cur === 4 && slot && (
             <StepWrap title={t.booking.review}>
               <Summary
                 barber={barberNames[slot.barberId]!}
@@ -364,7 +372,7 @@ export function BookingWizard({ services, barbers, workingDays, today, maxDaysAh
               <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> {t.common.back}
             </button>
             {step < 4 ? (
-              <button onClick={next} disabled={!canNext[step]} className="btn-gold px-8">
+              <button onClick={next} disabled={!canNext[cur]} className="btn-gold px-8">
                 {t.common.next} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </button>
             ) : (
