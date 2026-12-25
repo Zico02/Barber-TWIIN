@@ -582,6 +582,9 @@ export const memoryRepo: Repo = {
     Object.assign(c, { name: "Client anonyme", phone: "", email: null, notes: null, anonymized: true, archived: true });
     for (const a of s.appointments.filter((x) => x.customerId === id))
       Object.assign(a, { customerName: "Client anonyme", customerPhone: "", customerEmail: null, note: null, inspirationUrl: null });
+    // The loyalty card goes too (same as anonymize_customer).
+    if (s.loyalty) delete s.loyalty[id];
+    if (s.loyaltyEvents) s.loyaltyEvents = s.loyaltyEvents.filter((e) => e.customerId !== id);
   },
   async deleteCustomer(id) {
     const s = store();

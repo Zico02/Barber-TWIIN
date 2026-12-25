@@ -62,7 +62,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       <CustomersTable
         rows={rows}
         canArchive={can(session, "customers:all")}
-        canDelete={can(session, "customers:delete")}
+        canDelete={can(session, "customers:delete") || session.role === "barber"}
         showSpending={can(session, "revenue:view") || session.role === "barber"}
         showArchived={sp.archived === "1"}
         initialCardCustomerId={cardCustomerId}

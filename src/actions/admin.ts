@@ -68,8 +68,9 @@ export async function archiveCustomerAction(input: { customerId: string; archive
 
 export async function anonymizeCustomerAction(customerId: string) {
   return safe(async () => {
-    const session = await getSession();
-    assertCan(session, "customers:delete");
+    // Owner: any client. Barber: only clients who booked with him.
+    const current = await getSession();
+    const session = can(current, "customers:delete") ? current! : await assertCustomerAccess(id.parse(customerId));
     await getRepo().anonymizeCustomer(id.parse(customerId));
     await getRepo().addAudit({ actorId: session.userId, actorName: session.name, action: "customer_anonymized", entity: "customer", entityId: customerId });
     revalidatePath("/dashboard/clients");
@@ -79,8 +80,9 @@ export async function anonymizeCustomerAction(customerId: string) {
 
 export async function deleteCustomerAction(input: { customerId: string; confirm: string }) {
   return safe(async () => {
-    const session = await getSession();
-    assertCan(session, "customers:delete");
+    // Owner: any client. Barber: only clients who booked with him.
+    const current = await getSession();
+    const session = can(current, "customers:delete") ? current! : await assertCustomerAccess(id.parse(input.customerId));
     if (input.confirm !== "SUPPRIMER") throw new DomainError("INVALID_INPUT", "Tapez SUPPRIMER pour confirmer.");
     await getRepo().deleteCustomer(id.parse(input.customerId));
     await getRepo().addAudit({ actorId: session.userId, actorName: session.name, action: "customer_deleted", entity: "customer", entityId: input.customerId });
