@@ -8,6 +8,7 @@ import { todayInTz } from "@/lib/domain/time";
 import { getPublicQueue } from "@/lib/server/publicQueue";
 import { SectionHeading } from "@/components/ui";
 import { RevealGroup } from "@/components/ui/Reveal";
+import { HashScroll } from "@/components/ui/HashScroll";
 import { Ornament } from "@/components/brand/Logo";
 import { ServiceCard, ReviewCard } from "@/components/site/cards";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
@@ -183,8 +184,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Barbers ── */}
-      <section className="section">
+      <HashScroll />
+      {/* ── Barbers ── (#barbiers: target of the shop's QR code poster) */}
+      <section className="section scroll-mt-16" id="barbiers">
         <div className="container-x">
           <SectionHeading eyebrow={t.home.barbersEyebrow} title={t.home.barbersTitle} text={t.home.barbersText} />
           <BarberLineup barbers={barbers} order={["nassim", "reda", "nasro", "ziko", "fahd"]} />
