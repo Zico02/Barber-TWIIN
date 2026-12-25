@@ -2,7 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Phone, Archive, EyeOff, Trash2, ArchiveRestore, Gift, UserPlus } from "lucide-react";
+import { Search, Phone, Archive, EyeOff, Trash2, ArchiveRestore, Gift, UserPlus, Pencil } from "lucide-react";
 import type { AppointmentStatus, Customer } from "@/lib/domain/types";
 import { formatPhone, whatsappLink } from "@/lib/domain/phone";
 import { formatDH } from "@/lib/domain/pricing";
@@ -51,6 +51,8 @@ export function CustomersTable({
   const [open, setOpen] = useState<CustomerRow | null>(null);
   const [cardFor, setCardFor] = useState<string | null>(initialCardCustomerId);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState<Customer | null>(null);
   const [finding, startFind] = useTransition();
   // Search box: a card code (TW-XXXXX) or a phone number opens the loyalty card directly.
   const findCard = () =>
@@ -97,6 +99,9 @@ export function CustomersTable({
                 <th className="px-4 py-3 text-start font-medium">Dernière visite</th>
                 <th className="px-4 py-3 text-start font-medium">Barbier préféré</th>
                 <th className="px-4 py-3 text-start font-medium">Annul. / Absences</th>
+                <th className="px-4 py-3 text-end font-medium">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hair">
@@ -116,6 +121,18 @@ export function CustomersTable({
                     {" / "}
                     <span className={r.noShows ? "text-bad" : "text-ivory-dim"}>{r.noShows}</span>
                   </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button className="flex h-8 w-8 items-center justify-center rounded border border-gold/60 text-gold-light transition hover:bg-gold hover:text-ink" onClick={() => setEditing(r.customer)} aria-label={`Modifier ${r.customer.name}`} title="Modifier">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      {canDelete && (
+                        <button className="flex h-8 w-8 items-center justify-center rounded border border-gold/60 text-gold-light transition hover:border-bad hover:bg-bad hover:text-ivory" onClick={() => setDeleting(r.customer)} aria-label={`Supprimer ${r.customer.name}`} title="Supprimer">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -128,6 +145,8 @@ export function CustomersTable({
           <LoyaltyPanel customerId={cardFor} />
         </Dialog>
       )}
+      {editing && <EditCustomerDialog customer={editing} onClose={() => setEditing(null)} />}
+      {deleting && <DeleteCustomerDialog customer={deleting} onClose={() => setDeleting(null)} />}
       {creating && (
         <NewCustomerDialog
           onClose={() => setCreating(false)}
@@ -138,6 +157,84 @@ export function CustomersTable({
         />
       )}
     </div>
+  );
+}
+
+/** Edit a client's name, phone, email and notes. */
+function EditCustomerDialog({ customer, onClose }: { customer: Customer; onClose: () => void }) {
+  const toast = useToast();
+  const router = useRouter();
+  const [name, setName] = useState(customer.name);
+  const [phone, setPhone] = useState(customer.phone ? formatPhone(customer.phone) : "");
+  const [email, setEmail] = useState(customer.email ?? "");
+  const [notes, setNotes] = useState(customer.notes ?? "");
+  const [pending, start] = useTransition();
+  const save = () =>
+    start(async () => {
+      const r = await updateCustomerAction({ customerId: customer.id, name, phone: phone || undefined, email, notes });
+      toast(r.ok ? "success" : "error", r.ok ? "Fiche client mise à jour" : r.message);
+      if (r.ok) {
+        router.refresh();
+        onClose();
+      }
+    });
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Modifier — ${customer.name}`}
+      footer={
+        <button className="btn-gold btn-sm" disabled={pending || name.trim().length < 2} onClick={save}>
+          <Pencil className="h-4 w-4" /> Enregistrer
+        </button>
+      }
+    >
+      <div className="grid gap-4">
+        <Field label="Nom complet" htmlFor="ec-name">
+          <input id="ec-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field label="Téléphone" htmlFor="ec-phone">
+          <input id="ec-phone" className="field" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06 12 34 56 78" />
+        </Field>
+        <Field label="E-mail (facultatif)" htmlFor="ec-email">
+          <input id="ec-email" className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        <Field label="Notes" htmlFor="ec-notes">
+          <textarea id="ec-notes" className="field min-h-[80px]" maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Préférences, allergies…" />
+        </Field>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Permanently delete a client (owner only): type SUPPRIMER to confirm. */
+function DeleteCustomerDialog({ customer, onClose }: { customer: Customer; onClose: () => void }) {
+  const toast = useToast();
+  const router = useRouter();
+  const [typed, setTyped] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <ConfirmDialog
+      open
+      onClose={onClose}
+      danger
+      pending={pending || typed !== "SUPPRIMER"}
+      title={`Supprimer ${customer.name} ?`}
+      message="Action irréversible : la fiche et la carte fidélité sont supprimées. Les rendez-vous passés restent dans les statistiques, sans données personnelles. Tapez SUPPRIMER pour confirmer."
+      confirmLabel="Supprimer"
+      onConfirm={() =>
+        start(async () => {
+          const r = await deleteCustomerAction({ customerId: customer.id, confirm: typed });
+          toast(r.ok ? "success" : "error", r.message ?? (r.ok ? "Client supprimé" : "Erreur"));
+          if (r.ok) {
+            router.refresh();
+            onClose();
+          }
+        })
+      }
+    >
+      <input className="field mt-4" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="SUPPRIMER" aria-label="Confirmation" autoFocus />
+    </ConfirmDialog>
   );
 }
 

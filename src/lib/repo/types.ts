@@ -151,7 +151,7 @@ export interface Repo {
   /** Public: phone + card code must both match. */
   publicLoyaltyCard(cardCode: string, phone: string): Promise<PublicLoyaltyCard | null>;
   getCustomer(id: string): Promise<Customer | null>;
-  updateCustomer(id: string, patch: Partial<Pick<Customer, "name" | "email" | "notes" | "archived" | "preferredBarberId">>): Promise<void>;
+  updateCustomer(id: string, patch: Partial<Pick<Customer, "name" | "phone" | "email" | "notes" | "archived" | "preferredBarberId">>): Promise<void>;
   anonymizeCustomer(id: string): Promise<void>;
   deleteCustomer(id: string): Promise<void>;
 

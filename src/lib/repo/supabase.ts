@@ -40,6 +40,7 @@ const RPC_ERRORS: Record<string, [DomainErrorCode, string]> = {
 function fail(error: { code?: string; message?: string } | null): never {
   const msg = error?.message ?? "";
   if (error?.code === "23P01") throw new DomainError("SLOT_TAKEN", RPC_ERRORS.SLOT_TAKEN[1]);
+  if (error?.code === "23505" && msg.includes("phone")) throw new DomainError("INVALID_INPUT", "Ce numéro appartient déjà à un autre client");
   if (error?.code === "23505" && msg.includes("reviews")) throw new DomainError("INVALID_INPUT", "Vous avez déjà laissé un avis pour cette visite");
   if (error?.code === "42501") throw new DomainError("FORBIDDEN", "Accès refusé");
   const known = Object.keys(RPC_ERRORS).find((k) => msg.includes(k));
@@ -394,7 +395,7 @@ export function createSupabaseRepo(clientFactory: () => Promise<SupabaseClient> 
     },
     async updateCustomer(id, patch) {
       await run(
-        (await db()).from("customers").update({ name: patch.name, email: patch.email, notes: patch.notes, archived: patch.archived, preferred_barber_id: patch.preferredBarberId }).eq("id", id),
+        (await db()).from("customers").update({ name: patch.name, phone: patch.phone, email: patch.email, notes: patch.notes, archived: patch.archived, preferred_barber_id: patch.preferredBarberId }).eq("id", id),
       );
     },
     async anonymizeCustomer(id) {

@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { phoneSchema } from "@/lib/domain/validation";
 import { getRepo } from "@/lib/repo";
 import { getSession } from "@/lib/auth/session";
 import { assertCan, assertStaff, can } from "@/lib/domain/permissions";
@@ -37,13 +38,19 @@ async function assertCustomerAccess(customerId: string) {
   return session;
 }
 
-export async function updateCustomerAction(input: { customerId: string; notes?: string; email?: string; name?: string }) {
+export async function updateCustomerAction(input: { customerId: string; notes?: string; email?: string; name?: string; phone?: string }) {
   return safe(async () => {
     const data = z
-      .object({ customerId: id, notes: z.string().max(1000).optional(), email: z.string().email().optional().or(z.literal("")), name: z.string().min(2).max(80).optional() })
+      .object({
+        customerId: id,
+        notes: z.string().max(1000).optional(),
+        email: z.string().email("E-mail invalide").optional().or(z.literal("")),
+        name: z.string().trim().min(2, "Nom trop court").max(80).optional(),
+        phone: phoneSchema.optional(),
+      })
       .parse(input);
     await assertCustomerAccess(data.customerId);
-    await getRepo().updateCustomer(data.customerId, { notes: data.notes, email: data.email || null, name: data.name });
+    await getRepo().updateCustomer(data.customerId, { notes: data.notes, email: data.email || null, name: data.name, phone: data.phone });
     revalidatePath("/dashboard/clients");
     return true;
   }, "Fiche client mise à jour");

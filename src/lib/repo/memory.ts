@@ -571,6 +571,8 @@ export const memoryRepo: Repo = {
   async updateCustomer(id, patch) {
     const c = store().customers.find((x) => x.id === id);
     if (!c) throw new DomainError("NOT_FOUND");
+    if (patch.phone && store().customers.some((x) => x.id !== id && x.phone === patch.phone && !x.anonymized))
+      throw new DomainError("INVALID_INPUT", "Ce numéro appartient déjà à un autre client");
     Object.assign(c, defined(patch));
   },
   async anonymizeCustomer(id) {
