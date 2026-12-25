@@ -302,35 +302,6 @@ function CustomerDialog({ row, onClose, canArchive, canDelete, showSpending }: {
       <div className="grid gap-6 md:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
           <LoyaltyPanel customerId={c.id} historyIn={`loyalty-history-${c.id}`} />
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            {[
-              ["Visites", row.visits],
-              ...(showSpending ? [["Dépenses", formatDH(row.spending)]] : []),
-              ["Annulations", `${row.cancellations}${row.lateCancellations ? ` (${row.lateCancellations} tardives)` : ""}`],
-              ["Absences", row.noShows],
-              ["Barbier préféré", row.preferredBarber ?? "—"],
-              ["Services préférés", row.preferredServices.join(", ") || "—"],
-            ].map(([k, v]) => (
-              <div key={String(k)} className="rounded border border-hair p-3">
-                <dt className="text-[10px] uppercase tracking-[0.14em] text-ivory-dim">{k}</dt>
-                <dd className="mt-1 text-ivory">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="text-sm text-ivory-muted">
-            {c.phone && <p>{formatPhone(c.phone)}</p>}
-            {c.email && <p>{c.email}</p>}
-          </div>
-          {c.phone && (
-            <div className="flex gap-2">
-              <a href={`tel:${c.phone}`} className="btn-outline btn-sm">
-                <Phone className="h-4 w-4" /> Appeler
-              </a>
-              <a href={whatsappLink(c.phone)} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
-                <WhatsAppIcon className="h-4 w-4" /> WhatsApp
-              </a>
-            </div>
-          )}
           <div>
             <label className="label" htmlFor="cu-notes">
               Notes internes
@@ -380,6 +351,38 @@ function CustomerDialog({ row, onClose, canArchive, canDelete, showSpending }: {
           </ul>
           {/* Stamp history (rendered here by the loyalty card on the left) */}
           <div id={`loyalty-history-${c.id}`} className="mt-5" />
+          {/* Visit stats + contact, under the stamp history */}
+          <div className="mt-5 space-y-4">
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            {[
+              ["Visites", row.visits],
+              ...(showSpending ? [["Dépenses", formatDH(row.spending)]] : []),
+              ["Annulations", `${row.cancellations}${row.lateCancellations ? ` (${row.lateCancellations} tardives)` : ""}`],
+              ["Absences", row.noShows],
+              ["Barbier préféré", row.preferredBarber ?? "—"],
+              ["Services préférés", row.preferredServices.join(", ") || "—"],
+            ].map(([k, v]) => (
+              <div key={String(k)} className="rounded border border-hair p-3">
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-ivory-dim">{k}</dt>
+                <dd className="mt-1 text-ivory">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="text-sm text-ivory-muted">
+            {c.phone && <p>{formatPhone(c.phone)}</p>}
+            {c.email && <p>{c.email}</p>}
+          </div>
+          {c.phone && (
+            <div className="flex gap-2">
+              <a href={`tel:${c.phone}`} className="btn-outline btn-sm">
+                <Phone className="h-4 w-4" /> Appeler
+              </a>
+              <a href={whatsappLink(c.phone)} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">
+                <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+              </a>
+            </div>
+          )}
+          </div>
         </div>
       </div>
 
