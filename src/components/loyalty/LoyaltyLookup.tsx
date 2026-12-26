@@ -3,6 +3,8 @@ import { useEffect, useState, useTransition } from "react";
 import { Gift, Scissors, Users } from "lucide-react";
 import { publicLoyaltyCardAction } from "@/actions/loyalty";
 import type { PublicLoyaltyCard } from "@/lib/domain/loyalty";
+import { whatsappLink } from "@/lib/domain/phone";
+import { WhatsAppIcon } from "@/components/brand/SocialIcons";
 import { useI18n } from "@/lib/i18n/client";
 import { formatDateLong } from "@/lib/domain/time";
 import { Field, Spinner } from "@/components/ui";
@@ -10,7 +12,7 @@ import { LoyaltyCardView } from "./LoyaltyCardView";
 
 const STORE_KEY = "bt_loyalty"; // remembers phone + code on this device (convenience only)
 
-export function LoyaltyLookup({ initialCode }: { initialCode: string }) {
+export function LoyaltyLookup({ initialCode, shopWhatsapp }: { initialCode: string; shopWhatsapp: string }) {
   const { t, locale } = useI18n();
   const L = t.loyalty;
   const [code, setCode] = useState(initialCode);
@@ -102,6 +104,21 @@ export function LoyaltyLookup({ initialCode }: { initialCode: string }) {
         <Field label={L.code} htmlFor="lc-code" hint={L.codeHint}>
           <input id="lc-code" className="field uppercase tracking-[0.2em]" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="TW-XXXXX" maxLength={8} required />
         </Field>
+        {/* The client writes from their own WhatsApp, so the shop can check the number before sending the card. */}
+        {shopWhatsapp && (
+          <div className="rounded border border-hair p-3 text-sm">
+            <a
+              href={whatsappLink(shopWhatsapp, phone.trim() ? `${L.forgotMessage} ${L.forgotNumber} ${phone.trim()}` : L.forgotMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-medium text-gold-light hover:underline"
+              data-forgot-code
+            >
+              <WhatsAppIcon className="h-4 w-4" /> {L.forgot}
+            </a>
+            <p className="mt-1 text-xs text-ivory-muted">{L.forgotHint}</p>
+          </div>
+        )}
         {error && <p className="rounded border border-bad/40 bg-bad-bg px-3 py-2 text-sm text-ivory">{error}</p>}
         <button className="btn-gold w-full" disabled={pending}>
           {pending ? <Spinner className="border-ink/30 border-t-ink" /> : <Gift className="h-4 w-4" />} {L.open}
