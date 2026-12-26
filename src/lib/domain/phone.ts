@@ -36,3 +36,13 @@ export function maskPhone(e164: string) {
   const digits = formatPhone(e164).replace(/\D/g, "");
   return `${digits.slice(0, 2)} •• •• •• ${digits.slice(-2)}`;
 }
+
+/** Search as you type: "0649", "06 49", "+212 649", "00212649" and "649" all find "+212649412642". */
+export function phoneMatches(e164: string, query: string) {
+  if (!e164 || !/^[\d\s+.\-()]+$/.test(query)) return false;
+  const q = query.replace(/\D/g, "");
+  if (!q) return false;
+  const digits = e164.replace(/\D/g, "");
+  const local = formatPhone(e164).replace(/\D/g, "");
+  return local.includes(q) || digits.includes(q) || `00${digits}`.startsWith(q);
+}

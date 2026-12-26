@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, Phone, Archive, EyeOff, Trash2, ArchiveRestore, Gift, UserPlus, Pencil } from "lucide-react";
 import type { AppointmentStatus, Customer } from "@/lib/domain/types";
-import { formatPhone, whatsappLink } from "@/lib/domain/phone";
+import { formatPhone, whatsappLink, phoneMatches } from "@/lib/domain/phone";
 import { formatDH } from "@/lib/domain/pricing";
 import { formatDateShort } from "@/lib/domain/time";
 import { anonymizeCustomerAction, archiveCustomerAction, deleteCustomerAction, updateCustomerAction } from "@/actions/admin";
@@ -64,7 +64,7 @@ export function CustomersTable({
     });
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? rows.filter((r) => r.customer.name.toLowerCase().includes(s) || r.customer.phone.replace(/\D/g, "").includes(s.replace(/\D/g, "") || "§")) : rows;
+    return s ? rows.filter((r) => r.customer.name.toLowerCase().includes(s) || (r.customer.cardCode ?? "").toLowerCase().includes(s) || phoneMatches(r.customer.phone ?? "", s)) : rows;
   }, [rows, q]);
 
   return (

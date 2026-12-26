@@ -4,7 +4,7 @@ import { generateSlots, checkRange, getWorkingWindow, type SlotContext } from ".
 import { pickNext, orderQueue, bumpToMoveLower } from "../queue";
 import { estimateWaits } from "../waiting";
 import { zonedToUtc, formatTime } from "../time";
-import { normalizePhone } from "../phone";
+import { normalizePhone, phoneMatches } from "../phone";
 import { canTransition } from "../status";
 import { resolveBarberScope } from "../permissions";
 import type { Appointment, AvailabilityRule, Barber, Session } from "../types";
@@ -236,4 +236,12 @@ test("late clients can be completed or restored", () => {
   assert.ok(canTransition("completed", "late"));
   assert.ok(canTransition("cancelled", "completed"));
   assert.ok(canTransition("cancelled", "late"));
+});
+
+test("client search finds a phone however it is typed", () => {
+  const stored = "+212649412642";
+  for (const q of ["0649412642", "06 49 41 26 42", "0649", "649412642", "+212649412642", "+212 649", "00212649412642", "2642"])
+    assert.equal(phoneMatches(stored, q), true, q);
+  for (const q of ["0650", "tw-64", "reda", ""]) assert.equal(phoneMatches(stored, q), false, q);
+  assert.equal(phoneMatches("", "06"), false);
 });
