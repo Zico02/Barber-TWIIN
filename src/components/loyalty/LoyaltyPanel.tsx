@@ -42,7 +42,7 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
       onChange?.(r.data);
       setAskReferral(false);
       setReferral("");
-      const msg = { visit: "Tampon ajouté (coupe)", referral: "Tampon ajouté (parrainage)", redeem: "Coupe offerte utilisée", correction: "Tampon retiré" }[kind];
+      const msg = { visit: "Point ajouté (coupe)", referral: "Point ajouté (parrainage)", redeem: "Coupe offerte utilisée", correction: "Point retiré" }[kind];
       toast("success", r.data.points >= STAMPS_FOR_REWARD && kind !== "redeem" ? `${msg} — 🎁 coupe offerte disponible !` : msg);
     });
 
@@ -50,9 +50,9 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
 
   const history = (
     <div>
-        <p className="label">Historique des tampons</p>
+        <p className="label">Historique des points</p>
         {card.events.length === 0 ? (
-          <p className="text-sm text-ivory-dim">Aucun tampon pour le moment.</p>
+          <p className="text-sm text-ivory-dim">Aucun point pour le moment.</p>
         ) : (
           <ul className="max-h-48 divide-y divide-hair overflow-y-auto rounded border border-hair">
             {card.events.map((e) => (
@@ -75,7 +75,7 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
 
   const ready = card.points >= STAMPS_FOR_REWARD;
   const cardUrl = typeof window !== "undefined" ? `${window.location.origin}/fidelite?carte=${card.cardCode}` : "";
-  const waText = `Bonjour ${card.name.split(" ")[0]} ! Voici votre carte fidélité Barber TWIIN : ${card.points}/${STAMPS_FOR_REWARD} tampons.\nCode : ${card.cardCode}\n${cardUrl}\n(à ouvrir avec votre numéro de téléphone)`;
+  const waText = `Bonjour ${card.name.split(" ")[0]} ! Voici votre carte fidélité Barber TWIIN : ${card.points}/${STAMPS_FOR_REWARD} points.\nCode : ${card.cardCode}\n${cardUrl}\n(à ouvrir avec votre numéro de téléphone)`;
 
   return (
     <div className="space-y-4">
@@ -106,12 +106,12 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
           className={ready ? "btn btn-sm border border-gold bg-gold/15 text-gold-light hover:bg-gold/25" : "btn btn-sm border border-hair text-ivory-dim"}
           disabled={pending || !ready}
           onClick={() => add("redeem")}
-          title={ready ? "Utiliser la coupe offerte (−10 tampons)" : `Disponible à ${STAMPS_FOR_REWARD} tampons`}
+          title={ready ? "Utiliser la coupe offerte (−10 points)" : `Disponible à ${STAMPS_FOR_REWARD} points`}
         >
           <Gift className="h-4 w-4" /> Utiliser la coupe offerte
         </button>
-        <button className="btn-ghost btn-sm" disabled={pending || card.points === 0} onClick={() => add("correction")} title="Retirer un tampon ajouté par erreur">
-          <Minus className="h-4 w-4" /> Retirer 1 tampon
+        <button className="btn-ghost btn-sm" disabled={pending || card.points === 0} onClick={() => add("correction")} title="Retirer un point ajouté par erreur">
+          <Minus className="h-4 w-4" /> Retirer 1 point
         </button>
       </div>
 

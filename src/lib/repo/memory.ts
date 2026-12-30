@@ -543,7 +543,7 @@ export const memoryRepo: Repo = {
     const l = loyaltyOf(customerId);
     if (!store().customers.some((c) => c.id === customerId)) throw new DomainError("NOT_FOUND");
     const delta = LOYALTY_DELTA[kind];
-    if (l.points + delta < 0) throw new DomainError("INVALID_TRANSITION", "Pas assez de tampons");
+    if (l.points + delta < 0) throw new DomainError("INVALID_TRANSITION", "Pas assez de points");
     l.points += delta;
     if (kind === "visit") l.visits += 1;
     store().loyaltyEvents!.push({ id: newId(), customerId, kind, points: delta, note: note?.trim() || null, actorName: actor.name, createdAt: nowIso() });
