@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, EllipsisVertical, Globe, Share, Smartphone, SquarePlus } from "lucide-react";
+import { Check, EllipsisVertical, Globe, Share, Smartphone, SquarePlus, X } from "lucide-react";
+import clsx from "clsx";
 import { useI18n } from "@/lib/i18n/client";
 
 /** The icon to look for at each step (same order as the texts in loyalty.home). */
@@ -22,10 +23,15 @@ export function linkCardToPage(code: string | null) {
   if (link.getAttribute("href") !== href) link.setAttribute("href", href);
 }
 
-/** "Add to my home screen": one-tap install on Android when the browser offers it, simple steps otherwise. */
-export function AddToHome() {
+type Texts = { title: string; text: string; button: string; firstTime: string; done: string };
+
+/**
+ * "Add to my home screen": one-tap install on Android when the browser offers it, simple steps otherwise.
+ * `texts` replaces the loyalty-card wording (staff area); `onClose` adds a close button.
+ */
+export function AddToHome({ texts, onClose, className }: { texts?: Texts; onClose?: () => void; className?: string }) {
   const { t } = useI18n();
-  const H = t.loyalty.home;
+  const H = { ...t.loyalty.home, ...texts };
   const [platform, setPlatform] = useState<"ios" | "android" | null>(null);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [steps, setSteps] = useState(false);
@@ -61,7 +67,12 @@ export function AddToHome() {
   };
 
   return (
-    <div className="card p-5 text-center" data-add-home>
+    <div className={clsx("card relative p-5 text-center", className)} data-add-home>
+      {onClose && (
+        <button className="absolute end-1 top-1 flex h-11 w-11 items-center justify-center text-ivory-muted hover:text-ivory" onClick={onClose} aria-label={t.common.close}>
+          <X className="h-5 w-5" />
+        </button>
+      )}
       <p className="font-serif text-xl text-gold-light">{H.title}</p>
       <p className="mt-1 text-sm text-ivory-muted">{H.text}</p>
       {done ? (

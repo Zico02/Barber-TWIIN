@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { CalendarCheck, LayoutDashboard, ListOrdered, CalendarDays, Clock3, Users, Scissors, Images, Star, Bell, ExternalLink, LogOut, Menu, X, MonitorPlay } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, ListOrdered, CalendarDays, Clock3, Users, Scissors, Images, Star, Bell, ExternalLink, LogOut, Menu, X, MonitorPlay, Smartphone } from "lucide-react";
+import { STAFF_APP_EVENT } from "@/components/dashboard/StaffAppHint";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
@@ -62,6 +63,15 @@ export function Sidebar({ name, role, perms }: { name: string; role: Role; perms
         <Link href="/" className="flex items-center gap-3 rounded px-3 py-2 text-sm text-ivory-muted hover:text-gold-light">
           <ExternalLink className="h-4 w-4" /> {t.dash.viewSite}
         </Link>
+        <button
+          className="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-ivory-muted hover:text-gold-light lg:hidden [@media(display-mode:standalone)]:hidden"
+          onClick={() => {
+            setOpen(false);
+            window.dispatchEvent(new Event(STAFF_APP_EVENT));
+          }}
+        >
+          <Smartphone className="h-4 w-4" /> {t.dash.app.menu}
+        </button>
         <form action={logoutAction}>
           <button className="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-ivory-muted hover:text-bad">
             <LogOut className="h-4 w-4" /> {t.nav.logout}
