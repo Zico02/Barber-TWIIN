@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Smartphone } from "lucide-react";
+import { Check, EllipsisVertical, Globe, Share, Smartphone, SquarePlus } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+
+/** The icon to look for at each step (same order as the texts in loyalty.home). */
+const STEP_ICONS = { ios: [Globe, Share, SquarePlus, Check], android: [EllipsisVertical, SquarePlus, Check] };
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -72,13 +75,21 @@ export function AddToHome() {
       )}
       {steps && !done && (
         <div className="mt-4 text-start">
-          <ol className="space-y-2.5">
-            {H[platform].map((s, i) => (
-              <li key={s} className="flex items-start gap-3 text-sm text-ivory">
+          <ol className="space-y-3">
+            {H[platform].map((s, i) => {
+              const Icon = STEP_ICONS[platform][i];
+              return (
+              <li key={s} className="flex items-center gap-3 text-sm text-ivory">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/60 text-xs font-semibold text-gold-light">{i + 1}</span>
-                <span className="pt-0.5">{s}</span>
+                <span className="flex-1">{s}</span>
+                {Icon && (
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ivory text-ink" aria-hidden>
+                    <Icon className="h-6 w-6" />
+                  </span>
+                )}
               </li>
-            ))}
+              );
+            })}
           </ol>
           <p className="mt-4 border-t border-hair pt-3 text-xs text-ivory-muted">{H.other}</p>
         </div>
