@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "fr_MA",
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/images/logo.webp"] },
-    icons: { icon: "/icon.svg" },
+    icons: { icon: "/icon.svg", apple: "/images/app/icon-180.png" },
   };
 }
 

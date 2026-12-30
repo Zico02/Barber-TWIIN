@@ -94,6 +94,7 @@ export const en: Dict = {
     noHistory: "No stamps yet: your first haircut is coming!", change: "Use another card", extra: "+{n} stamp(s) ahead",
     forgot: "Forgot your code?", forgotHint: "Message us on WhatsApp from the number on your card: we'll send you your card.",
     forgotMessage: "Hello, I forgot my loyalty card code.", forgotNumber: "My number:",
+    home: { title: "Keep your card one tap away", text: "Add it to your home screen: an icon, like an app. Free, nothing to download.", button: "Add to my home screen", ios: ["Tap Share (the square with an arrow). In Safari it can be under the \"…\" button.", "Choose \"Add to Home Screen\".", "Tap \"Add\"."], android: ["Tap the \"⋮\" menu at the top right of Chrome.", "Choose \"Add to Home screen\" or \"Install\".", "Confirm."], firstTime: "The first time you open the icon, type your phone number once. After that, your card opens straight away.", other: "Don't see this option? Open this page in Safari (iPhone) or Chrome (Android).", done: "Done! Look for the Barber TWIIN icon on your phone." },
     bookingCode: "Your card code: keep it. With your phone number, it opens your card and shows your stamps.",
     bookingAsk: "Open your card with your phone number and card code. Don't have your code? Ask your barber.",
     noCard: "No card yet? Ask for one at the shop on your next haircut: it's free.",

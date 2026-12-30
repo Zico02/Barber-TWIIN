@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "@/components/brand/SocialIcons";
 import { useI18n } from "@/lib/i18n/client";
 import { formatDateLong } from "@/lib/domain/time";
 import { Field, Spinner } from "@/components/ui";
+import { AddToHome, linkCardToPage } from "./AddToHome";
 import { LoyaltyCardView } from "./LoyaltyCardView";
 
 const STORE_KEY = "bt_loyalty"; // remembers phone + code on this device (convenience only)
@@ -26,6 +27,7 @@ export function LoyaltyLookup({ initialCode, shopWhatsapp }: { initialCode: stri
       const r = await publicLoyaltyCardAction({ cardCode: c, phone: p });
       if (r.ok && r.data) {
         setCard(r.data);
+        linkCardToPage(r.data.cardCode);
         setError(null);
         try {
           localStorage.setItem(STORE_KEY, JSON.stringify({ code: r.data.cardCode, phone: p }));
@@ -51,6 +53,7 @@ export function LoyaltyLookup({ initialCode, shopWhatsapp }: { initialCode: stri
     return (
       <div className="space-y-6">
         <LoyaltyCardView name={card.firstName} cardCode={card.cardCode} points={card.points} />
+        <AddToHome />
         <div className="card p-5">
           <p className="eyebrow">{L.history}</p>
           {card.events.length === 0 ? (
@@ -78,6 +81,7 @@ export function LoyaltyLookup({ initialCode, shopWhatsapp }: { initialCode: stri
           className="btn-ghost btn-sm mx-auto flex"
           onClick={() => {
             setCard(null);
+            linkCardToPage(null);
             try {
               localStorage.removeItem(STORE_KEY);
             } catch {}
