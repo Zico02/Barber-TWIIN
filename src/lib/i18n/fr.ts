@@ -311,7 +311,7 @@ export const fr = {
     visit: "Nous rendre visite",
   },
   dash: {
-    app: { menu: "Appli sur mon téléphone", title: "L'espace pro sur votre téléphone", text: "Ajoutez-le à votre écran d'accueil : une icône, comme une application.", button: "Ajouter à mon écran d'accueil", firstTime: "À la première ouverture de l'icône, connectez-vous une fois. Ensuite, votre espace s'ouvre directement.", done: "C'est fait ! Cherchez l'icône dorée TWIIN Pro sur votre téléphone." },
+    app: { menu: "Appli sur mon téléphone", title: "L'espace pro sur votre téléphone", text: "Ajoutez-le à votre écran d'accueil : une icône, comme une application.", button: "Ajouter à mon écran d'accueil", firstTime: "À la première ouverture de l'icône, connectez-vous une fois. Ensuite, votre espace s'ouvre directement.", done: "C'est fait ! Cherchez l'icône TWIIN Pro avec la couronne sur votre téléphone." },
     overview: "Vue d'ensemble",
     queue: "File & fauteuil",
     agenda: "Agenda",
