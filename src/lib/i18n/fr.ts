@@ -195,11 +195,11 @@ export const fr = {
   },
   loyalty: {
     eyebrow: "Fidélité", title: "Ma carte fidélité",
-    subtitle: "1 coupe = 1 point · 1 ami parrainé = 1 point · 10 points = 1 coupe offerte.",
+    subtitle: "1 coupe = 1 point · 1 ami parrainé = 1 point · 10 points = 1 coupe gratuite.",
     code: "Code de carte", codeHint: "Sur votre carte ou dans le message WhatsApp du salon (ex. TW-4K7Q2).",
     open: "Voir ma carte", notFound: "Aucune carte ne correspond à ce numéro et ce code.",
-    stamps: "Points", nextReward: "Prochaine récompense", freeCut: "Coupe offerte", missing: "Il vous manque", stampsN: "{n} point(s)",
-    ready: "Votre coupe offerte vous attend !", readyHint: "Montrez cette carte au barbier lors de votre prochaine visite.",
+    stamps: "Points", nextReward: "Prochaine récompense", freeCut: "Coupe gratuite", missing: "Il vous manque", stampsN: "{n} point(s)",
+    ready: "Votre coupe gratuite vous attend !", readyHint: "Montrez cette carte au barbier lors de votre prochaine visite.",
     showBarber: "Montrez ce code au barbier pour recevoir votre point", history: "Historique",
     noHistory: "Pas encore de point : votre première coupe arrive !", change: "Changer de carte", extra: "+{n} point(s) d'avance",
     forgot: "Code oublié ?", forgotHint: "Écrivez-nous sur WhatsApp depuis le numéro de votre carte : nous vous enverrons votre carte.",
@@ -211,9 +211,9 @@ export const fr = {
     how: [
       { title: "Une coupe = un point", text: "Le barbier ajoute votre point après chaque coupe." },
       { title: "Un ami parrainé = un point", text: "Venez avec un nouveau client : vous gagnez un point de plus." },
-      { title: "10 points = coupe offerte", text: "Votre 11e coupe est pour nous." },
+      { title: "10 points = coupe gratuite", text: "Votre 11e coupe est pour nous." },
     ],
-    kinds: { visit: "Coupe", referral: "Parrainage", redeem: "Coupe offerte utilisée", correction: "Correction" },
+    kinds: { visit: "Coupe", referral: "Parrainage", redeem: "Coupe gratuite utilisée", correction: "Correction" },
   },
   lookup: {
     eyebrow: "Espace client",

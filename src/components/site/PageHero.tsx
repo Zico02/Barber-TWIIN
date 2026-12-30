@@ -1,6 +1,6 @@
 import { Ornament } from "@/components/brand/Logo";
 
-export function PageHero({ eyebrow, title, text, children }: { eyebrow: string; title: string; text?: string; children?: React.ReactNode }) {
+export function PageHero({ eyebrow, title, text, children }: { eyebrow: string; title: string; text?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="marble border-b border-hair px-4 pb-9 pt-24 text-center sm:px-6 sm:pb-16 sm:pt-32 md:pb-20 md:pt-40">
       <div className="container-x animate-rise">

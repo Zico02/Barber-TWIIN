@@ -42,8 +42,8 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
       onChange?.(r.data);
       setAskReferral(false);
       setReferral("");
-      const msg = { visit: "Point ajouté (coupe)", referral: "Point ajouté (parrainage)", redeem: "Coupe offerte utilisée", correction: "Point retiré" }[kind];
-      toast("success", r.data.points >= STAMPS_FOR_REWARD && kind !== "redeem" ? `${msg} — 🎁 coupe offerte disponible !` : msg);
+      const msg = { visit: "Point ajouté (coupe)", referral: "Point ajouté (parrainage)", redeem: "Coupe gratuite utilisée", correction: "Point retiré" }[kind];
+      toast("success", r.data.points >= STAMPS_FOR_REWARD && kind !== "redeem" ? `${msg} — 🎁 coupe gratuite disponible !` : msg);
     });
 
   if (!card) return <Skeleton className="h-72 w-full" />;
@@ -106,9 +106,9 @@ export function LoyaltyPanel({ customerId, onChange, historyIn }: { customerId: 
           className={ready ? "btn btn-sm border border-gold bg-gold/15 text-gold-light hover:bg-gold/25" : "btn btn-sm border border-hair text-ivory-dim"}
           disabled={pending || !ready}
           onClick={() => add("redeem")}
-          title={ready ? "Utiliser la coupe offerte (−10 points)" : `Disponible à ${STAMPS_FOR_REWARD} points`}
+          title={ready ? "Utiliser la coupe gratuite (−10 points)" : `Disponible à ${STAMPS_FOR_REWARD} points`}
         >
-          <Gift className="h-4 w-4" /> Utiliser la coupe offerte
+          <Gift className="h-4 w-4" /> Utiliser la coupe gratuite
         </button>
         <button className="btn-ghost btn-sm" disabled={pending || card.points === 0} onClick={() => add("correction")} title="Retirer un point ajouté par erreur">
           <Minus className="h-4 w-4" /> Retirer 1 point

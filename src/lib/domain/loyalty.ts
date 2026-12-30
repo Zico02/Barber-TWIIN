@@ -9,7 +9,7 @@ export const LOYALTY_DELTA: Record<LoyaltyKind, number> = { visit: 1, referral: 
 export const LOYALTY_LABEL: Record<LoyaltyKind, string> = {
   visit: "Coupe",
   referral: "Parrainage",
-  redeem: "Coupe offerte utilisée",
+  redeem: "Coupe gratuite utilisée",
   correction: "Correction",
 };
 

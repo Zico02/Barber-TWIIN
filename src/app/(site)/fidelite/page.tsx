@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Gift } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { getRepo } from "@/lib/repo";
 import { PageHero } from "@/components/site/PageHero";
@@ -23,9 +24,19 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function LoyaltyPage({ searchParams }: { searchParams: Promise<{ carte?: string }> }) {
   const [{ t }, sp, shop] = await Promise.all([getT(), searchParams, getRepo().getShop()]);
   const code = validCode(sp.carte);
+  // "earn · earn · reward": the reward goes on its own line with a gift
+  const parts = t.loyalty.subtitle.replace(/\.$/, "").split(" · ");
+  const reward = parts.pop();
   return (
     <>
-      <PageHero eyebrow={t.loyalty.eyebrow} title={t.loyalty.title} text={t.loyalty.subtitle} />
+      <PageHero eyebrow={t.loyalty.eyebrow} title={t.loyalty.title} text={
+          <>
+            <span className="block">{parts.join(" · ")}</span>
+            <span className="mt-1 flex items-center justify-center gap-2 font-medium text-gold-light">
+              {reward} <Gift className="h-[1.15em] w-[1.15em] shrink-0" aria-hidden />
+            </span>
+          </>
+        } />
       <section className="section">
         <div className="container-x max-w-xl">
           <LoyaltyLookup initialCode={code} shopWhatsapp={shop.whatsapp} />
