@@ -16,8 +16,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: t.loyalty.title,
     description: t.loyalty.subtitle,
     robots: { index: false },
-    appleWebApp: { capable: true, title: "Barber TWIIN", statusBarStyle: "black" },
-    ...(code ? { manifest: `/api/card-manifest?carte=${code}` } : {}),
+    appleWebApp: { capable: true, title: "Barber TWIIN Client", statusBarStyle: "black" },
+    icons: { icon: "/icon.svg", apple: "/images/app/icon-180.png" },
+    manifest: code ? `/api/card-manifest?carte=${code}` : "/api/card-manifest",
   };
 }
 

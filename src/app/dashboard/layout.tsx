@@ -3,7 +3,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { isDemoMode } from "@/lib/repo";
 import { can } from "@/lib/domain/permissions";
-import { StaffAppHint } from "@/components/dashboard/StaffAppHint";
+import { AppHint } from "@/components/ui/AppHint";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="min-w-0">
         {isDemoMode() && <div className="border-b border-gold/20 bg-gold/[0.06] px-4 py-2 text-center text-xs text-gold-light">{t.dash.demoBanner}</div>}
         <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-          <StaffAppHint />
+          <AppHint kind="staff" />
           {children}
         </div>
       </div>

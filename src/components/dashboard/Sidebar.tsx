@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import { CalendarCheck, LayoutDashboard, ListOrdered, CalendarDays, Clock3, Users, Scissors, Images, Star, Bell, ExternalLink, LogOut, Menu, X, MonitorPlay, Smartphone } from "lucide-react";
-import { STAFF_APP_EVENT } from "@/components/dashboard/StaffAppHint";
+import { STAFF_APP_EVENT } from "@/components/ui/AppHint";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";

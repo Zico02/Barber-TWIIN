@@ -10,7 +10,14 @@ import { Logo, Ornament } from "@/components/brand/Logo";
 import { LoginForm, DemoLogin } from "@/components/auth/LoginForms";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Connexion", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Connexion",
+  robots: { index: false },
+  // Added to the home screen from here = the staff app
+  manifest: "/api/staff-manifest",
+  appleWebApp: { capable: true, title: "Barber TWIIN Pro", statusBarStyle: "black" },
+  icons: { icon: "/icon.svg", apple: "/images/app/pro-180.png" },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const [{ t }, session, sp] = await Promise.all([getT(), getSession(), searchParams]);

@@ -11,8 +11,8 @@ export function GET(req: NextRequest) {
   return NextResponse.json(
     {
       id: "/fidelite",
-      name: "Barber TWIIN — Carte fidélité",
-      short_name: "Barber TWIIN",
+      name: "Barber TWIIN Client",
+      short_name: "Barber TWIIN Client",
       start_url: code ? `/fidelite?carte=${code}` : "/fidelite",
       scope: "/",
       display: "standalone",

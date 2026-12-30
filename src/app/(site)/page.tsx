@@ -8,6 +8,7 @@ import { todayInTz } from "@/lib/domain/time";
 import { getPublicQueue } from "@/lib/server/publicQueue";
 import { SectionHeading } from "@/components/ui";
 import { RevealGroup } from "@/components/ui/Reveal";
+import { AppHint } from "@/components/ui/AppHint";
 import { HashScroll } from "@/components/ui/HashScroll";
 import { Ornament } from "@/components/brand/Logo";
 import { ServiceCard, ReviewCard } from "@/components/site/cards";
@@ -190,6 +191,7 @@ export default async function HomePage() {
         <div className="container-x">
           <SectionHeading eyebrow={t.home.barbersEyebrow} title={t.home.barbersTitle} text={t.home.barbersText} />
           <BarberLineup barbers={barbers} order={["nassim", "reda", "nasro", "ziko", "fahd"]} />
+          <AppHint kind="site" />
         </div>
       </section>
 
