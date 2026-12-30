@@ -6,8 +6,8 @@ export function GET() {
   return NextResponse.json(
     {
       id: "/dashboard",
-      name: "Barber TWIIN — Espace pro",
-      short_name: "TWIIN Pro",
+      name: "Barber TWIIN Pro",
+      short_name: "Barber TWIIN Pro",
       start_url: "/dashboard",
       scope: "/",
       display: "standalone",

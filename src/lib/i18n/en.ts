@@ -152,7 +152,7 @@ export const en: Dict = {
   },
   footer: { tagline: "Premium barbering. Organized service.\nNo unnecessary waiting.", rights: "All rights reserved.", explore: "Explore", visit: "Visit us" },
   dash: {
-    app: { menu: "App on my phone", title: "The staff area on your phone", text: "Add it to your home screen: an icon, like an app.", button: "Add to my home screen", firstTime: "The first time you open the icon, log in once. After that, your area opens straight away.", done: "Done! Look for the TWIIN Pro icon with the crown on your phone." },
+    app: { menu: "App on my phone", title: "The staff area on your phone", text: "Add it to your home screen: an icon, like an app.", button: "Add to my home screen", firstTime: "The first time you open the icon, log in once. After that, your area opens straight away.", done: "Done! Look for the Barber TWIIN Pro icon with the crown on your phone." },
     overview: "Overview", queue: "Queue & chair", agenda: "Calendar", availability: "Availability", customers: "Customers",
     services: "Services & prices", portfolio: "Portfolio", reviews: "Reviews", notifications: "Notifications",
     viewSite: "View site", hello: "Hello {name}", demoBanner: "Demo mode — in-memory data, reset when the server restarts.",

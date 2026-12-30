@@ -14,6 +14,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { EmptyState, StatusBadge } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand/SocialIcons";
 import { createCustomerAction, findLoyaltyCustomerAction } from "@/actions/loyalty";
+import { ScanCard } from "@/components/dashboard/ScanCard";
 import { LoyaltyPanel } from "@/components/loyalty/LoyaltyPanel";
 import { Field } from "@/components/ui";
 
@@ -77,6 +78,7 @@ export function CustomersTable({
         <button className="btn-outline btn-sm" onClick={findCard} disabled={finding || q.trim().length < 4} title="Code carte (TW-XXXXX) ou téléphone">
           <Gift className="h-4 w-4" /> Carte fidélité
         </button>
+        <ScanCard />
         <button className="btn-gold btn-sm" onClick={() => setCreating(true)}>
           <UserPlus className="h-4 w-4" /> Nouveau client
         </button>

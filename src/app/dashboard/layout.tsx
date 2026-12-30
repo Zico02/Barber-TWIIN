@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Espace pro", robots: { index: false },
   // Home-screen app for the team (own name and icon, separate from the clients' loyalty card)
   manifest: "/api/staff-manifest",
-  appleWebApp: { capable: true, title: "TWIIN Pro", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "Barber TWIIN Pro", statusBarStyle: "black" },
   icons: { icon: "/icon.svg", apple: "/images/app/pro-180.png" },
 };
 

@@ -12,6 +12,7 @@ import { formatPhone, whatsappLink } from "@/lib/domain/phone";
 import { saveDayEntryAction, moveDayEntryAction, deleteDayEntryAction, setDayStatusAction } from "@/actions/day";
 import { addBlockAction, deleteBlockAction } from "@/actions/availability";
 import { useToast } from "@/components/ui/Toast";
+import { ScanCard } from "@/components/dashboard/ScanCard";
 import { Dialog, ConfirmDialog } from "@/components/ui/Dialog";
 import { EmptyState, Field } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand/SocialIcons";
@@ -189,6 +190,7 @@ export function DayView(props: Props) {
               </button>
             </>
           )}
+          <ScanCard />
         </div>
       </div>
 

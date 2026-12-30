@@ -5,6 +5,7 @@ import { pickNext, orderQueue, bumpToMoveLower } from "../queue";
 import { estimateWaits } from "../waiting";
 import { zonedToUtc, formatTime } from "../time";
 import { normalizePhone, phoneMatches } from "../phone";
+import { cardCodeFromScan } from "../scan";
 import { canTransition } from "../status";
 import { resolveBarberScope } from "../permissions";
 import type { Appointment, AvailabilityRule, Barber, Session } from "../types";
@@ -244,4 +245,9 @@ test("client search finds a phone however it is typed", () => {
     assert.equal(phoneMatches(stored, q), true, q);
   for (const q of ["0650", "tw-64", "reda", ""]) assert.equal(phoneMatches(stored, q), false, q);
   assert.equal(phoneMatches("", "06"), false);
+});
+
+test("scan: only a loyalty card QR gives a card code", () => {
+  for (const s of ["https://barber-twiin.vercel.app/dashboard/clients?carte=TW-D3NTX", "https://x.test/fidelite?carte=tw-d3ntx&a=1", " TW-D3NTX "]) assert.equal(cardCodeFromScan(s), "TW-D3NTX", s);
+  for (const s of ["https://barber-twiin.vercel.app/fidelite", "https://example.com/TW-D3NTX", "TW-D3NTX9", "?carte=TW-D3NTX9", ""]) assert.equal(cardCodeFromScan(s), null, s);
 });
