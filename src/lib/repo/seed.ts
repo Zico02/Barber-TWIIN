@@ -101,7 +101,7 @@ export const seedBarbers: Barber[] = [
   barber(2, "nasro", "Nasro", "+212771357199", ["Coupe", "Barbe", "Contour"]),
   // Lineup animation uses a waist-level crop so Ziko matches Reda and Nasro; cards show the full photo.
   { ...barber(3, "ziko", "Ziko", "+212771539075", ["Fade", "Burst fade", "Coupe texturée"]), lineupPhotoUrl: "/images/barbers/ziko-lineup.webp" },
-  barber(4, "nassim", "Nassim", null, ["Taper", "Buzz cut", "Coupe bouclée"]),
+  barber(4, "nassim", "Nassim", "+212712848438", ["Taper", "Buzz cut", "Coupe bouclée"]),
   barber(5, "fahd", "Fahd", "+212779540914", ["Fade", "Couleur", "Coupe bouclée"]),
 ];
 
@@ -126,8 +126,8 @@ export const SAMPLE_REVIEWS: Review[] = [
   createdAt: "2026-10-01T12:00:00Z",
 }));
 
-/** Weekly rest day per barber (0 = Sunday): Nasro Monday, Reda Tuesday, Ziko Thursday. */
-export const REST_DAY: Record<string, number> = { nasro: 1, reda: 2, ziko: 4 };
+/** Weekly rest day per barber (0 = Sunday): Nasro Monday, Reda Tuesday, Ziko Thursday, Nassim Friday, Fahd Wednesday. */
+export const REST_DAY: Record<string, number> = { nasro: 1, reda: 2, ziko: 4, nassim: 5, fahd: 3 };
 
 export const seedAvailability: AvailabilityRule[] = seedBarbers.flatMap((b) =>
   [0, 1, 2, 3, 4, 5, 6].filter((weekday) => weekday !== REST_DAY[b.slug]).map((weekday) => ({ id: `r-${b.slug}-${weekday}`, barberId: b.id, weekday, start: OPEN, end: CLOSE, breaks: weekday === 5 ? [FRIDAY_PRAYER, LUNCH] : [LUNCH] })),
